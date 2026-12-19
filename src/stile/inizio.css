@@ -1,0 +1,44 @@
+.largo { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.apertura { background: var(--righe); color: #fff; padding: 22px 0 34px; }
+.apertura h1 { font-size: clamp(31px, 8.4vw, 56px); line-height: 1.06; font-stretch: 112%; letter-spacing: -0.01em; }
+.sotto-titolo { font-size: 18px; max-width: 46ch; }
+main.largo { padding-top: 28px; padding-bottom: 48px; gap: 40px; }
+.inizio h2 { font-size: 24px; font-weight: 800; font-stretch: 110%; }
+.scena { display: none; }
+.storie { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.storia { display: grid; gap: 8px; align-content: start; text-align: left; background: var(--card); border: 0; border-top: 6px solid var(--evidenza); border-radius: var(--raggio); padding: 18px 20px 14px; transition: transform .16s ease-out; }
+.storia:hover { transform: translateY(-3px); }
+.storia strong { font-size: 20px; line-height: 1.25; }
+.storia .via { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; color: var(--club); min-height: 36px; margin-top: auto; }
+.aree { display: grid; gap: 20px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.aree button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 8px 2px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--club) 35%, #fff); background: none; text-align: left; font-weight: 500; }
+.aree button:hover { color: var(--club); text-decoration: underline; }
+.confronto { display: grid; gap: 10px; }
+.confronto > div { border-radius: var(--raggio-s); padding: 12px 14px; background: #eceef2; }
+.confronto .qui { background: var(--club); color: #fff; }
+.confronto dt { font-weight: 700; }
+.confronto dd { margin: 0; }
+
+.percorso { position: fixed; z-index: 35; inset: auto 0 0; background: var(--ink); color: #fff; padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 8px; box-shadow: 0 -8px 24px rgb(19 26 42 / 0.25); }
+.percorso .testa { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; color: var(--evidenza); }
+.percorso h2 { font-size: 17px; }
+.percorso .avanti { margin-left: auto; background: var(--evidenza); color: #1a1300; }
+.percorso :focus-visible { outline-color: #fff; }
+.in-percorso .barra-basso { display: none; }
+.in-percorso .contenuto { padding-bottom: 300px; }
+/* La conferma sta sotto la testata, lontana dalla barra del percorso e dai pulsanti. */
+#root:has(.in-percorso) > .messaggio { top: 96px; bottom: auto; }
+.guidato { outline: 4px solid var(--evidenza) !important; outline-offset: 3px; border-radius: var(--raggio); scroll-margin: 114px 0 270px; }
+
+@media (min-width: 900px) {
+  .apertura { padding: 30px 0 56px; }
+  .apertura .largo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .apertura .club { margin-bottom: 18px; }
+  .scena { display: grid; gap: 14px; color: var(--ink); }
+  .chat { display: grid; gap: 5px; justify-items: start; font-size: 14px; max-height: 190px; overflow: hidden; mask-image: linear-gradient(transparent, #000 45%); padding-right: 60px; }
+  .chat p { background: rgb(255 255 255 / 0.9); border-radius: 10px; padding: 6px 12px; }
+  .chat p:nth-child(3n) { justify-self: end; }
+  .scena .carta { margin-left: 40px; box-shadow: 0 14px 36px rgb(0 0 0 / 0.28); }
+  main.largo { padding-top: 40px; }
+  .percorso { inset: auto 28px 24px auto; width: 400px; border-radius: var(--raggio); padding: 8px 18px 18px; }
+}

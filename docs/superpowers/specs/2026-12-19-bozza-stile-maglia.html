@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bozze: stile della dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Saira:wdth,wght@75..110,400..700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2F6BFF;outline-offset:2px}
+body{font-family:Barlow,system-ui,sans-serif;background:#D9DDE3;color:#151A22;line-height:1.5;font-size:16px}
+
+/* barra di scelta */
+.pick{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #BFC6D0;padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.pick h1{font-size:18px;font-weight:600}
+.seg{display:flex;border:1px solid #8F99A8;border-radius:8px;overflow:hidden}
+.seg button{background:#fff;border:0;border-right:1px solid #8F99A8;padding:10px 16px;min-height:44px;font-weight:500}
+.seg button:last-child{border:0}
+.seg button[aria-pressed=true]{background:#151A22;color:#fff}
+.sw{display:flex;gap:8px;align-items:center}
+.sw button{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 1px #8F99A8}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px #151A22}
+.choose{margin-left:auto;background:#151A22;color:#fff;border:0;border-radius:8px;padding:10px 20px;min-height:44px;font-weight:600}
+.note{padding:18px 24px 0;max-width:80ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:28px;padding:18px 24px 40px;align-items:start}
+.cap{font-weight:600;margin-bottom:8px}
+
+/* temi: --club arriva dalla scelta del colore */
+.app{--ok:#13795B;--warn:#A85B00;--stop:#B3261E;font-size:15px;color:var(--ink);background:var(--bg);font-family:var(--body)}
+[data-t=a] .app{--bg:#F4F6F8;--card:#fff;--ink:#17202B;--mute:#546171;--line:#CBD3DC;--side:#fff;--side-ink:#17202B;--side-on:var(--club);--side-on-ink:#fff;--rad:3px;--head:"Barlow Condensed";--body:Barlow,sans-serif}
+[data-t=b] .app{--bg:color-mix(in srgb,var(--club) 8%,#fff);--card:#fff;--ink:#131A2A;--mute:#4C5568;--line:color-mix(in srgb,var(--club) 18%,#fff);--side:var(--club);--side-ink:#fff;--side-on:#fff;--side-on-ink:var(--club);--rad:14px;--head:Archivo;--body:Archivo,sans-serif}
+[data-t=c] .app{--bg:#101A26;--card:#192636;--ink:#EDF2F7;--mute:#A9B7C6;--line:#2E3F52;--side:#0B131D;--side-ink:#D5DEE8;--side-on:var(--club);--side-on-ink:#fff;--rad:8px;--head:Saira;--body:Saira,sans-serif;--ok:#5FD0A5;--warn:#FFBE55;--stop:#FF8C80}
+.app h2,.app h3,.num{font-family:var(--head)}
+.app h2{font-size:28px;line-height:1.15;font-weight:700;text-wrap:balance}
+.app h3{font-size:18px;line-height:1.25;font-weight:600}
+[data-t=a] .app h2{font-size:34px}[data-t=a] .app h3{font-size:21px}
+[data-t=b] .app h2{font-stretch:115%;font-weight:800}[data-t=b] .app h3{font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* finestra pc */
+.pc{display:grid;grid-template-columns:216px minmax(0,1fr);border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(21,26,34,.18)}
+.side{background:var(--side);color:var(--side-ink);padding:18px 12px;border-right:1px solid var(--line);position:relative}
+[data-t=b] .side{border:0;background:repeating-linear-gradient(90deg,transparent 0 27px,rgba(255,255,255,.07) 27px 54px),var(--club)}
+.club{display:flex;gap:10px;align-items:center;font-weight:700;padding:0 8px 18px;font-family:var(--head);font-size:18px;line-height:1.15}
+.crest{width:36px;height:42px;flex:none}
+.nav a,.nav summary{display:flex;gap:10px;align-items:center;padding:10px;min-height:44px;border-radius:var(--rad);text-decoration:none;color:inherit;cursor:pointer;list-style:none;font-weight:500}
+.nav summary::-webkit-details-marker{display:none}
+.nav .on{background:var(--side-on);color:var(--side-on-ink);font-weight:600}
+.nav .sub{display:block;padding:8px 10px 8px 40px;min-height:0}
+.badge{margin-left:auto;background:#FFC53D;color:#1A1300;border-radius:99px;min-width:24px;text-align:center;font-size:13px;font-weight:700;padding:1px 7px}
+.main{padding:24px;display:grid;gap:18px;align-content:start}
+.hd{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:18px}
+[data-t=a] .card{border-width:2px 0 1px;border-top-color:var(--ink)}
+[data-t=b] .card{border:0}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+.stack{display:grid;gap:18px}
+
+/* riepilogo rosa: stessa informazione, tre forme */
+.sum{display:flex;margin:14px 0 8px}
+.sum div{min-width:0}
+.sum .num{font-size:44px;line-height:1;font-weight:700}
+.sum span{display:block;font-size:14px;margin-top:4px}
+[data-t=a] .sum div{flex:1;padding-left:14px;border-left:4px solid var(--c)}
+[data-t=b] .sum{gap:8px}
+[data-t=b] .sum div{flex:1;border-radius:10px;padding:14px}
+[data-t=b] .sum .s1{flex:1.5;background:var(--club);color:#fff}
+[data-t=b] .sum .s2{background:#FFC53D;color:#1A1300}
+[data-t=b] .sum .s3{background:#B3261E;color:#fff}
+[data-t=c] .sum{gap:4px}
+[data-t=c] .sum div{border-top:10px solid var(--c);padding-top:10px}
+[data-t=c] .sum .s1{flex:19}[data-t=c] .sum .s2{flex:5}[data-t=c] .sum .s3{flex:5}
+.s1{--c:var(--ok)}.s2{--c:var(--warn)}.s3{--c:var(--stop)}
+
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.shirt{font-family:var(--head);font-weight:700;font-size:22px;text-align:center;line-height:34px}
+[data-t=b] .shirt{background:var(--club);color:#fff;font-size:16px;clip-path:polygon(25% 0,38% 8%,62% 8%,75% 0,100% 20%,88% 40%,80% 35%,80% 100%,20% 100%,20% 35%,12% 40%,0 20%)}
+.st{display:inline-flex;gap:6px;align-items:center;font-weight:600;color:var(--c);white-space:nowrap}
+.st svg{width:18px;height:18px}
+
+.btn{background:var(--club);color:#fff;border:0;border-radius:var(--rad);padding:10px 18px;min-height:44px;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--mute)}
+.prog{height:8px;background:var(--line);border-radius:4px;margin:10px 0 6px;overflow:hidden}
+.prog i{display:block;height:100%;width:83.3%;background:var(--prog)}
+[data-t=a] .app,[data-t=b] .app{--prog:var(--club)}[data-t=c] .app{--prog:#8FB8E8}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bars{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end;height:130px;margin-top:14px}
+.bars div{display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-size:14px}
+.bars i{display:block;flex:none;height:calc(var(--v)*9px);background:var(--prog);border-radius:3px 3px 0 0;margin:2px 0 4px}
+
+details.card{padding:0}
+details.card>summary{list-style:none;display:flex;gap:12px;align-items:center;padding:14px 18px;min-height:56px;cursor:pointer}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary .mute{margin-left:auto;font-size:14px;text-align:right}
+details.card .chev{transition:transform .18s ease-out}
+details.card[open] .chev{transform:rotate(180deg)}
+details.card .in{padding:0 18px 16px}
+
+/* telefono */
+.ph{border:10px solid #151A22;border-radius:38px;overflow:hidden;height:760px;display:flex;flex-direction:column;position:relative}
+.top{display:flex;gap:10px;align-items:center;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line);font-family:var(--head);font-weight:700;font-size:18px}
+[data-t=b] .top{background:repeating-linear-gradient(90deg,transparent 0 27px,rgba(255,255,255,.07) 27px 54px),var(--club);color:#fff;border:0}
+[data-t=c] .top{background:var(--side)}
+.top .crest{width:26px;height:30px}
+.scr{flex:1;overflow:auto;scrollbar-width:none;padding:16px;display:grid;gap:14px;align-content:start;font-size:16px}
+.scr h2{font-size:26px}
+.imp{border-left:6px solid #FFC53D!important}
+.tag{font-weight:700;font-size:14px}
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 14px}
+.rate button,.yn button{min-height:46px;border:1px solid var(--mute);border-radius:var(--rad);background:transparent;font-weight:600}
+.rate button[aria-pressed=true],.yn button[aria-pressed=true]{background:var(--club);color:#fff;border-color:transparent}
+[data-t=c] .rate button[aria-pressed=true],[data-t=c] .yn button[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line)}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:9px 2px 13px;font-size:13px;font-weight:500;color:var(--mute);position:relative}
+.tabs .cur{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--prog)}
+.drawer{position:absolute;inset:0 22% 0 0;background:var(--side);color:var(--side-ink);padding:18px 12px;transform:translateX(-101%);visibility:hidden;transition:transform .22s ease-out,visibility .22s;z-index:3;overflow:auto}
+.ph.open .drawer{transform:none;visibility:visible}
+.scrim{position:absolute;inset:0;background:rgba(8,12,18,.55);border:0;width:100%;display:none;z-index:2}
+.ph.open .scrim{display:block}
+@media (max-width:1180px){.stage{grid-template-columns:1fr}.phw{max-width:372px;width:100%;margin:auto;order:-1}}
+@media (max-width:860px){.pc{grid-template-columns:1fr}.pc .side{display:none}.cols{grid-template-columns:1fr}.stage,.pick,.note{padding-left:14px;padding-right:14px}.pick{position:static}.choose{margin-left:0}.main{padding:16px}.seg button{padding:10px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-t="b" style="--club:#1D3FA6">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="crest" viewBox="0 0 36 42"><path d="M2 3h32v20c0 9-8 14-16 18C10 37 2 32 2 23z" fill="var(--club)" stroke="#fff" stroke-width="2"/><path d="M8 27l7-11 4 6 3-4 6 9z" fill="#fff"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+<symbol id="msg" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
+<symbol id="team" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M17 14c2.500.5 4 2.500 4 6"/></symbol>
+<symbol id="med" viewBox="0 0 24 24"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16V9"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="okk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></symbol>
+<symbol id="wrn" viewBox="0 0 24 24"><path d="M12 3.500L22 20H2zM12 10v4M12 17v.1"/></symbol>
+<symbol id="stp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+</svg>
+
+<header class="pick">
+  <h1>Quale stile preferisci?</h1>
+  <div class="seg" role="group" aria-label="Stile">
+    <button data-style="a" aria-pressed="false">A. Distinta</button>
+    <button data-style="b" aria-pressed="true">B. Maglia</button>
+    <button data-style="c" aria-pressed="false">C. Notturna</button>
+  </div>
+  <div class="sw" role="group" aria-label="Colore del club"><span>Colore del club</span>
+    <button data-club="#1D3FA6" aria-label="Blu" aria-pressed="true" style="background:#1D3FA6"></button>
+    <button data-club="#7A1432" aria-label="Granata" aria-pressed="false" style="background:#7A1432"></button>
+    <button data-club="#0B5D3B" aria-label="Verde" aria-pressed="false" style="background:#0B5D3B"></button>
+  </div>
+  <button class="choose" id="choose" data-choice="b">Scelgo B. Maglia</button>
+</header>
+
+<p class="note" id="note"></p>
+
+<div class="stage">
+  <section>
+    <p class="cap">Allenatore, da PC</p>
+    <div class="app pc">
+      <aside class="side">
+        <div class="club"><svg class="crest" aria-hidden="true"><use href="#crest"/></svg>US Montelago</div>
+        <nav class="nav" aria-label="Menu allenatore">
+          <a class="on" href="#" ><svg class="i"><use href="#home"/></svg>Oggi</a>
+          <a href="#"><svg class="i"><use href="#msg"/></svg>Comunicazioni<span class="badge">2</span></a>
+          <details open><summary><svg class="i"><use href="#team"/></svg>Squadra</summary>
+            <a class="sub" href="#">Disponibilità</a><a class="sub" href="#">Schede giocatori</a><a class="sub" href="#">Convocazioni</a></details>
+          <details><summary><svg class="i"><use href="#cal"/></svg>Allenamenti</summary>
+            <a class="sub" href="#">Calendario</a><a class="sub" href="#">Sedute</a></details>
+          <details><summary><svg class="i"><use href="#chart"/></svg>Dati</summary>
+            <a class="sub" href="#">Carico e fatica</a><a class="sub" href="#">Test atletici</a></details>
+          <a href="#"><svg class="i"><use href="#lock"/></svg>Spazio staff</a>
+        </nav>
+      </aside>
+      <div class="main">
+        <div class="hd"><div><h2>Domenica in casa, ore 14:30</h2><p class="mute">Giovedì 17 dicembre. Mancano 3 giorni alla partita.</p></div><button class="btn">Scrivi alla squadra</button></div>
+        <div class="cols">
+          <div class="stack">
+            <section class="card"><h3>Chi è disponibile</h3>
+              <div class="sum"><div class="s1"><b class="num">19</b><span>disponibili</span></div><div class="s2"><b class="num">3</b><span>a rischio</span></div><div class="s3"><b class="num">2</b><span>fermi</span></div></div>
+              <div class="row"><span class="shirt">8</span><div><b>Sartori</b><br><span class="mute">Nuova segnalazione, visita oggi alle 17</span></div><span class="st s2"><svg class="i"><use href="#wrn"/></svg>A rischio</span></div>
+              <div class="row"><span class="shirt">3</span><div><b>Morelli</b><br><span class="mute">Decisione venerdì</span></div><span class="st s2"><svg class="i"><use href="#wrn"/></svg>A rischio</span></div>
+              <div class="row"><span class="shirt">11</span><div><b>Grandi</b><br><span class="mute">Lavoro ridotto fino a sabato</span></div><span class="st s2"><svg class="i"><use href="#wrn"/></svg>A rischio</span></div>
+              <div class="row"><span class="shirt">5</span><div><b>Vitale</b><br><span class="mute">Rientro previsto il 10 gennaio</span></div><span class="st s3"><svg class="i"><use href="#stp"/></svg>Fermo</span></div>
+              <div class="row"><span class="shirt">19</span><div><b>Fabbri</b><br><span class="mute">Rientro previsto il 28 dicembre</span></div><span class="st s3"><svg class="i"><use href="#stp"/></svg>Fermo</span></div>
+            </section>
+            <details class="card"><summary><svg class="i"><use href="#okk"/></svg><h3>Disponibili</h3><span class="mute">19 giocatori</span><svg class="i chev"><use href="#down"/></svg></summary><div class="in mute">Qui si apre l'elenco completo.</div></details>
+          </div>
+          <div class="stack">
+            <section class="card"><h3>Ritrovo anticipato alle 13:30</h3><p class="mute">Inviata dal Team manager alla squadra</p>
+              <div class="prog" role="img" aria-label="Letta da 20 giocatori su 24"><i></i></div><p>Letta da <b>20 su 24</b></p>
+              <div class="acts"><button class="btn alt">Vedi chi manca</button></div></section>
+            <section class="card"><h3>Fatica segnalata dai giocatori</h3><p class="mute">Media per seduta, da 1 a 10</p>
+              <div class="bars"><div><b class="num">4,8</b><i style="--v:4.8"></i>Ven</div><div><b class="num">3,9</b><i style="--v:3.9"></i>Sab</div><div><b class="num">6,1</b><i style="--v:6.1"></i>Mar</div><div><b class="num">7,4</b><i style="--v:7.4"></i>Mer</div><div><b class="num">5,2</b><i style="--v:5.2"></i>Gio</div></div></section>
+            <details class="card"><summary><svg class="i"><use href="#cal"/></svg><h3>Allenamento di domani</h3><span class="mute">10:00</span><svg class="i chev"><use href="#down"/></svg></summary><div class="in">Rifinitura, 60 minuti. Campo principale.</div></details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="phw">
+    <p class="cap">Giocatore, da telefono</p>
+    <div class="app ph" id="ph">
+      <div class="top"><svg class="crest" aria-hidden="true"><use href="#crest"/></svg>US Montelago</div>
+      <div class="scr">
+        <h2>Ciao Luca</h2>
+        <section class="card imp"><p class="tag">Importante</p><h3>Ritrovo anticipato alle 13:30</h3><p class="mute">Domenica, dal Team manager</p><div class="acts"><button class="btn" id="read">Ho letto</button></div></section>
+        <section class="card"><h3>Com'è andato l'allenamento?</h3><p class="mute">Quanto è stato faticoso, da 1 a 10</p>
+          <div class="rate" id="rate"></div>
+          <b>Hai sentito qualche fastidio?</b>
+          <div class="yn" id="yn"><button aria-pressed="false">No</button><button aria-pressed="true">Sì, indico dove</button></div></section>
+        <details class="card"><summary><svg class="i"><use href="#cal"/></svg><h3>Domani</h3><span class="mute">10:00</span><svg class="i chev"><use href="#down"/></svg></summary><div class="in">Rifinitura, 60 minuti. Campo principale.</div></details>
+        <details class="card"><summary><svg class="i"><use href="#chart"/></svg><h3>I miei dati</h3><span class="mute">8,4 km</span><svg class="i chev"><use href="#down"/></svg></summary><div class="in">8,4 km percorsi oggi. Media delle ultime cinque sedute: 7,9 km.</div></details>
+        <details class="card"><summary><svg class="i"><use href="#med"/></svg><h3>Area medica</h3><span class="mute">1 visita</span><svg class="i chev"><use href="#down"/></svg></summary><div class="in">Visita con il fisioterapista oggi alle 17:00.</div></details>
+      </div>
+      <div class="tabs"><button class="cur"><svg class="i"><use href="#home"/></svg>Oggi</button><button><svg class="i"><use href="#msg"/></svg>Messaggi</button><button><svg class="i"><use href="#cal"/></svg>Allenamenti</button><button id="mopen" aria-expanded="false"><svg class="i"><use href="#menu"/></svg>Menu</button></div>
+      <button class="scrim" id="scrim" aria-label="Chiudi il menu"></button>
+      <div class="drawer"><div class="club"><svg class="crest" aria-hidden="true"><use href="#crest"/></svg>US Montelago</div>
+        <nav class="nav" aria-label="Menu giocatore"><a class="on" href="#"><svg class="i"><use href="#home"/></svg>Oggi</a><a href="#"><svg class="i"><use href="#msg"/></svg>Comunicazioni<span class="badge">1</span></a><a href="#"><svg class="i"><use href="#cal"/></svg>Allenamenti</a><a href="#"><svg class="i"><use href="#chart"/></svg>I miei dati</a><a href="#"><svg class="i"><use href="#team"/></svg>Le mie schede</a><a href="#"><svg class="i"><use href="#med"/></svg>Area medica</a><a href="#"><svg class="i"><use href="#lock"/></svg>Spogliatoio</a></nav></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const names={a:'A. Distinta',b:'B. Maglia',c:'C. Notturna'};
+const notes={
+ a:'Chiara e ordinata, come la distinta di gara: fondo bianco, righe sottili, numeri di maglia in evidenza. Il colore del club si vede poco.',
+ b:'Il club è protagonista: menu a righe come una maglia, blocchi pieni e numeri grandi. Cambiando colore sembra fatta per quella squadra.',
+ c:'Scura, come uno stadio di sera: i dati risaltano bene su PC. Al sole, a bordo campo, si legge peggio delle altre.'};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const press=(list,el)=>list.forEach(b=>b.setAttribute('aria-pressed',b===el));
+function style(k){document.body.dataset.t=k;press($$('[data-style]'),$(`[data-style=${k}]`));$('#note').textContent=notes[k];const c=$('#choose');c.dataset.choice=k;c.textContent='Scelgo '+names[k]}
+$$('[data-style]').forEach(b=>b.onclick=()=>style(b.dataset.style));
+$$('[data-club]').forEach(b=>b.onclick=()=>{document.body.style.setProperty('--club',b.dataset.club);press($$('[data-club]'),b)});
+$('#choose').addEventListener('click',e=>{const b=e.currentTarget;setTimeout(()=>b.textContent='Scelta registrata: '+names[b.dataset.choice])});
+for(let i=1;i<=10;i++){const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-pressed',i===7);b.onclick=()=>press([...$('#rate').children],b);$('#rate').append(b)}
+[...$('#yn').children].forEach(b=>b.onclick=()=>press([...$('#yn').children],b));
+$('#read').onclick=e=>{e.target.textContent='Letto alle 15:42';e.target.classList.add('alt')};
+const menu=o=>{$('#ph').classList.toggle('open',o);$('#mopen').setAttribute('aria-expanded',o)};
+$('#mopen').onclick=()=>menu(true);$('#scrim').onclick=()=>menu(false);
+document.addEventListener('keydown',e=>e.key==='Escape'&&menu(false));
+$$('a[href="#"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+style('b');
+</script>
+</body>
+</html>

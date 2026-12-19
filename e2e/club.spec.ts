@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test'
+import { controlla, sborda } from './aiuti'
+
+test('il link personalizzato cambia nome, colore e titolo', async ({ page }) => {
+  await page.goto('/?club=Real%20Borgo&colore=7A1432')
+  await expect(page.getByText('Real Borgo').first()).toBeVisible()
+  await expect(page).toHaveTitle('Real Borgo, demo')
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--club').trim())).toBe('#7A1432')
+  await page.getByRole('button', { name: 'Allenatore', exact: true }).click()
+  await expect(page.getByText('Demo con dati inventati')).toBeVisible()
+  for (const pagina of ['oggi', 'allenamenti', 'convocazioni', 'comunicazioni']) {
+    await page.goto(`/?club=Real%20Borgo&colore=7A1432#/${pagina}`)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.locator('body')).not.toContainText('Montelago')
+  }
+})
+test('un link malformato non rompe niente', async ({ page }) => {
+  const problemi = controlla(page)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/?club=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&colore=zzz')
+  await expect(page.getByText('<img src=x onerror=alert(1)>').first()).toBeVisible()
+  await page.goto('/?club=' + 'W'.repeat(200))
+  expect(await sborda(page)).toBeLessThanOrEqual(0)
+  expect(problemi).toEqual([])
+})
+test('dal pannello si personalizza e si copia il link', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Personalizza la demo' }).click()
+  await page.getByLabel('Nome del club').fill('Sporting Valdora')
+  await page.getByRole('button', { name: 'Verde' }).click()
+  await page.getByRole('button', { name: 'Copia il link' }).click()
+  await expect(page.getByText('Link copiato')).toBeVisible()
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  await page.goto(link)
+  await expect(page.getByText('Sporting Valdora').first()).toBeVisible()
+})
+test('se gli appunti non sono disponibili il link si può copiare a mano', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Personalizza la demo' }).click()
+  await page.getByRole('button', { name: 'Copia il link' }).click()
+  await expect(page.getByText(/Copialo da qui/)).toBeVisible()
+  await expect(page.getByLabel('Link da inviare')).toHaveValue(/club=US\+Montelago/)
+})
+test('riportare tutto all’inizio chiede conferma', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Giocatore', exact: true }).click()
+  await page.getByRole('button', { name: 'Ho letto' }).click()
+  await page.getByRole('button', { name: 'Riporta tutto all’inizio' }).click()
+  await page.getByRole('button', { name: 'Annulla' }).click()
+  await expect(page.getByRole('button', { name: 'Ho letto' })).toBeHidden()
+  await page.getByRole('button', { name: 'Riporta tutto all’inizio' }).click()
+  await page.getByRole('button', { name: 'Sì, ricomincia' }).click()
+  await expect(page.getByRole('button', { name: 'Ho letto' })).toBeVisible()
+})

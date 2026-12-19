@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bozza: schede individuali</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{--club:#1D3FA6;--ink:#131A2A;--mute:#4C5568;--tint:color-mix(in srgb,var(--club) 8%,#fff);--line:color-mix(in srgb,var(--club) 18%,#fff);font:16px/1.5 Archivo,system-ui,sans-serif;color:var(--ink);background:#D9DDE3}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #2F6BFF;outline-offset:2px}
+header{background:#fff;border-bottom:1px solid #BFC6D0;padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+h1{font-size:18px}h2{font-size:26px;line-height:1.15;font-weight:800;font-stretch:115%;text-wrap:balance}h3{font-size:17px;line-height:1.3}
+.mute{color:var(--mute)}
+.sw{display:flex;gap:8px;align-items:center}.sw button{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 1px #8F99A8}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:28px;padding:20px 24px 40px;align-items:start}
+.cap{font-weight:600;margin-bottom:8px}
+.pc{background:var(--tint);border-radius:10px;padding:24px;box-shadow:0 10px 30px rgba(21,26,34,.18);display:grid;gap:18px}
+.filters{display:flex;flex-wrap:wrap;gap:12px}
+.filters label{font-weight:600;font-size:15px;display:grid;gap:4px}
+.filters input,.filters select{min-height:44px;border:1px solid var(--mute);border-radius:10px;background:#fff;padding:8px 12px;min-width:170px;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.ex{background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ex .b{padding:12px 14px 14px;display:grid;gap:4px;flex:1;align-content:start}
+.ex .btn{margin:0 14px 14px}
+.fig{aspect-ratio:240/210;background:#fff;border-bottom:1px solid var(--line);display:block;width:100%}
+.btn{background:var(--club);color:#fff;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--mute)}
+.sheet{background:#fff;border-radius:14px;padding:16px 18px}
+.sheet li{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.sheet ul{list-style:none;padding:0;margin-top:10px}
+.ph{border:10px solid #151A22;border-radius:38px;overflow:hidden;background:var(--tint);height:780px;display:flex;flex-direction:column}
+.top{padding:14px 16px;font-weight:700;color:#fff;background:repeating-linear-gradient(90deg,transparent 0 27px,rgba(255,255,255,.07) 27px 54px),var(--club)}
+.scr{overflow:auto;scrollbar-width:none;padding:16px;display:grid;gap:14px;align-content:start;grid-auto-rows:max-content;flex:1}
+.card{background:#fff;border-radius:14px;overflow:hidden}.card .p{padding:14px 16px}
+.dose{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dose div{background:var(--club);color:#fff;border-radius:10px;padding:10px 12px;font-size:14px}.dose b{display:block;font-size:26px;line-height:1.1}
+.tips{border-left:6px solid #FFC53D}
+ol,.tips ul{padding-left:20px;display:grid;gap:6px;margin-top:6px}
+details summary{padding:14px 16px;font-weight:700;cursor:pointer;min-height:48px}details .p{padding-top:0}
+@media(max-width:1100px){.stage{grid-template-columns:1fr}.phw{max-width:372px;width:100%;margin:auto;order:-1}}
+@media(max-width:600px){.stage,header{padding-left:14px;padding-right:14px}.pc{padding:16px}}
+</style>
+</head>
+<body>
+<header><h1>Schede individuali: disegni di prova</h1>
+  <div class="sw" role="group" aria-label="Colore del club"><span>Colore del club</span>
+    <button data-club="#1D3FA6" aria-label="Blu" aria-pressed="true" style="background:#1D3FA6"></button>
+    <button data-club="#7A1432" aria-label="Granata" aria-pressed="false" style="background:#7A1432"></button>
+    <button data-club="#0B5D3B" aria-label="Verde" aria-pressed="false" style="background:#0B5D3B"></button></div>
+</header>
+<div class="stage">
+  <section><p class="cap">Preparatore atletico, da PC</p>
+    <div class="pc">
+      <div><h2>Nuova scheda per Sartori</h2><p class="mute">Scegli gli esercizi e indica serie e ripetizioni.</p></div>
+      <div class="filters">
+        <label>Cerca<input placeholder="Nome esercizio"></label>
+        <label>Zona<select><option>Gambe e glutei</option><option>Addome</option><option>Schiena</option></select></label>
+        <label>Attrezzatura<select><option>Tutte</option><option>Corpo libero</option><option>Bilanciere</option></select></label>
+      </div>
+      <div class="grid">
+        <article class="ex"><svg class="fig" data-ex="squat" data-static viewBox="0 0 240 210" role="img" aria-label="Squat con bilanciere"></svg><div class="b"><h3>Squat con bilanciere</h3><p class="mute">Glutei, quadricipiti<br>Bilanciere</p></div><button class="btn alt">Aggiunto</button></article>
+        <article class="ex"><svg class="fig" data-ex="lunge" data-static viewBox="0 0 240 210" role="img" aria-label="Affondi in avanti"></svg><div class="b"><h3>Affondi in avanti</h3><p class="mute">Glutei, quadricipiti<br>Corpo libero</p></div><button class="btn">Aggiungi</button></article>
+        <article class="ex"><svg class="fig" data-ex="bridge" data-static viewBox="0 0 240 210" role="img" aria-label="Ponte per i glutei"></svg><div class="b"><h3>Ponte per i glutei</h3><p class="mute">Glutei, femorali<br>Corpo libero</p></div><button class="btn">Aggiungi</button></article>
+      </div>
+      <div class="sheet"><h3>Scheda "Forza gambe"</h3><ul><li><b>Squat con bilanciere</b><span>4 serie da 6, recupero 2 min</span></li></ul><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn">Assegna a Sartori</button><button class="btn alt">Aggiungi una nota</button></div></div>
+    </div>
+  </section>
+  <section class="phw"><p class="cap">Giocatore, da telefono</p>
+    <div class="ph"><div class="top">Forza gambe, esercizio 1 di 4</div><div class="scr">
+      <h2>Squat con bilanciere</h2>
+      <div class="card"><svg class="fig" id="live" data-ex="squat" viewBox="0 0 240 210" role="img" aria-label="Movimento dello squat: dalla posizione in piedi alle cosce parallele al suolo"></svg><div class="p"><button class="btn alt" id="play">Ferma il movimento</button></div></div>
+      <div class="dose"><div><b>4</b>serie</div><div><b>6</b>ripetizioni</div><div><b>2'</b>recupero</div></div>
+      <div class="card p" style="padding:14px 16px"><h3>Cosa ti serve</h3><p>Bilanciere, dischi e rastrelliera</p></div>
+      <div class="card tips"><div class="p"><h3>Fai attenzione</h3><ul><li>Tieni le ginocchia in linea con le punte dei piedi.</li><li>Scendi solo finché la schiena resta dritta.</li></ul></div></div>
+      <div class="card"><details><summary>Come si fa, passo per passo</summary><div class="p"><ol><li>Piedi alla larghezza delle spalle, punte leggermente in fuori.</li><li>Appoggia il bilanciere sulla parte alta della schiena.</li><li>Spingi i fianchi indietro e scendi, come per sederti.</li><li>Arriva con le cosce parallele al suolo.</li><li>Spingi sui talloni e torna in piedi.</li></ol></div></details></div>
+      <div class="card p" style="padding:14px 16px"><h3>Nota del preparatore</h3><p>Parti leggero. Se senti fastidio, fermati e segnalalo.</p></div>
+      <button class="btn">Segna come fatto</button>
+    </div></div>
+  </section>
+</div>
+<script>
+// Figura di prova: anca, spalla, mano e caviglie per due posizioni. Ginocchia e gomiti sono calcolati, così gli arti restano lunghi uguali.
+const G=196,EX={
+ squat:{a:{hip:[114,102],sh:[118,46],hand:[114,50],f:[118,188],k:[118,188]},b:{hip:[82,148],sh:[114,102],hand:[110,106],f:[118,188],k:[118,188]},bar:1,kf:1,kb:1,el:-1},
+ lunge:{a:{hip:[112,100],sh:[112,44],hand:[116,96],f:[112,188],k:[110,188]},b:{hip:[112,140],sh:[114,84],hand:[118,136],f:[160,188],k:[64,180]},kf:1,kb:1,el:1},
+ bridge:{a:{hip:[128,182],sh:[72,182],hand:[126,190],f:[174,188],k:[172,188]},b:{hip:[123,158],sh:[72,181],hand:[124,190],f:[174,188],k:[172,188]},kf:1,kb:1,el:1,lie:1}};
+const lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+function joint(p,q,l,s){const dx=q[0]-p[0],dy=q[1]-p[1],d=Math.min(Math.hypot(dx,dy),2*l-.01),h=Math.sqrt(l*l-d*d/4)*s,n=Math.hypot(dx,dy)||1;return[(p[0]+q[0])/2+dy/n*h,(p[1]+q[1])/2-dx/n*h]}
+const L=(pts,w,c)=>`<polyline points="${pts.map(p=>p.map(n=>n.toFixed(1)).join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+function draw(ex,t,ghost){const e=EX[ex],P={};for(const k in e.a)P[k]=lerp(e.a[k],e.b[k],t);
+ const c=ghost?{n:'#D5DBE5',f:'#E3E7EE',s:'#C9D1DE',p:'#D5DBE5'}:{n:'#5B6B84',f:'#97A3B6',s:'var(--club)',p:'#131A2A'};
+ const K=joint(P.hip,P.f,46,e.kf),B=joint(P.hip,P.k,46,e.kb),E=joint(P.sh,P.hand,28,e.el);
+ const dx=P.sh[0]-P.hip[0],dy=P.sh[1]-P.hip[1],n=Math.hypot(dx,dy),u=[dx/n,dy/n],head=[P.sh[0]+u[0]*23+(e.lie?0:3),P.sh[1]+u[1]*23];
+ const foot=(a)=>L([a,[a[0]+14,G-4]],9,'#131A2A').replace('#131A2A',ghost?c.n:'#131A2A');
+ const mid=(p,q)=>lerp(p,q,.5);
+ return (e.bar?`<circle cx="${P.sh[0]-7}" cy="${P.sh[1]-4}" r="21" fill="${ghost?'#E3E7EE':'#FFC53D'}"/><circle cx="${P.sh[0]-7}" cy="${P.sh[1]-4}" r="4" fill="${ghost?'#C9D1DE':'#131A2A'}"/>`:'')
+ +L([P.hip,B,P.k],12,c.f)+foot(P.k)+L([P.hip,mid(P.hip,B)],16,ghost?c.f:'#39435A')
+ +L([P.hip,K,P.f],13,c.n)+foot(P.f)
+ +L([P.sh,P.hip],24,c.s)+L([P.hip,mid(P.hip,K)],18,c.p)
+ +`<circle cx="${head[0]}" cy="${head[1]}" r="11.5" fill="${c.n}"/>`
+ +L([P.sh,E,P.hand],10,c.n)+L([P.sh,mid(P.sh,E)],13,c.s)}
+const floor=`<path d="M16 ${G+2}H224" stroke="#8F99A8" stroke-width="2" stroke-linecap="round"/>`;
+document.querySelectorAll('[data-static]').forEach(s=>s.innerHTML=floor+draw(s.dataset.ex,0,true)+draw(s.dataset.ex,1));
+const live=document.querySelector('#live'),play=document.querySelector('#play');let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,T=0,last=0;
+const paint=()=>live.innerHTML=floor+draw('squat',(1-Math.cos(T*2))/2);
+function tick(now){if(on){T+=Math.min(now-last,50)/1000;paint()}last=now;requestAnimationFrame(tick)}
+if(!on){T=Math.PI/2;play.textContent='Mostra il movimento'}paint();requestAnimationFrame(tick);
+play.onclick=()=>{on=!on;play.textContent=on?'Ferma il movimento':'Mostra il movimento'};
+document.querySelectorAll('[data-club]').forEach(b=>b.onclick=()=>{document.body.style.setProperty('--club',b.dataset.club);document.querySelectorAll('[data-club]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+</script>
+</body>
+</html>
