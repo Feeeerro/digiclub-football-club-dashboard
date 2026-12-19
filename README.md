@@ -1,62 +1,57 @@
-# Dashboard per club di calcio, demo
+# Digiclub
 
-Una webapp dimostrativa che riunisce in un solo posto comunicazioni, allenamenti, area medica e dati di un club. Club, persone e dati sono inventati.
+Comunicazioni, allenamenti e condizione dei giocatori di un club di calcio in una sola webapp, con una vista diversa per ogni ruolo.
 
-Mostra come risolvere due problemi comuni:
+![La pagina dell'allenatore: chi è disponibile, la fatica segnalata e i prossimi impegni](docs/immagini/allenatore.png)
 
-1. **Il fastidio che nessuno sapeva.** Il giocatore lo segnala dopo l'allenamento. Il fisioterapista lo riceve subito e l'allenatore vede la disponibilità aggiornata, senza il motivo medico.
-2. **Il messaggio finito troppo in alto.** Una comunicazione importante resta in cima finché non si preme "Ho letto". Chi la invia sa chi manca e può sollecitare.
+## Da dove nasce
 
-Dalla pagina iniziale si seguono i due percorsi guidati oppure si entra con uno dei dieci ruoli.
+Un giocatore sente un fastidio in settimana e l'allenatore lo scopre la domenica, durante il riscaldamento. L'orario del ritrovo cambia, ma l'avviso è già finito in alto nella chat, sopra decine di altri messaggi.
+
+Digiclub è una demo costruita intorno a queste due situazioni.
+
+![Dal telefono: il giocatore segnala un fastidio, il fisioterapista lo riceve e l'allenatore vede che il giocatore è a rischio](docs/immagini/segnalazione.png)
+
+Dopo l'allenamento il giocatore risponde a due domande. Il fisioterapista riceve zona e intensità del fastidio, mentre l'allenatore vede solo che il giocatore è a rischio: il motivo medico resta riservato.
+
+Una comunicazione importante rimane in cima finché chi la riceve non preme "Ho letto". Chi l'ha inviata vede chi manca e può sollecitare solo loro.
+
+## Cosa provare
+
+Dalla pagina iniziale partono due percorsi guidati, circa due minuti l'uno. In alternativa si entra con uno dei dieci ruoli, dal direttore sportivo al giocatore, e si esplora liberamente: convocazioni, area medica, dati GPS, schede con 38 esercizi.
+
+Nome e colore del club si cambiano con un link, per esempio `?club=Real%20Borgo&colore=7A1432`.
+
+## Scelte tecniche
+
+React 19, TypeScript e Vite. Grafici, componenti e stili sono scritti da zero: nell'interfaccia, di terzi ci sono solo le icone e il carattere.
+
+- I permessi stanno in un punto solo, [`vista.ts`](src/dominio/vista.ts), e le pagine ricevono dati già filtrati. Un test controlla per ognuna delle 32 persone del club che i dettagli medici arrivino solo a chi può leggerli.
+- Le regole in [`src/dominio`](src/dominio) sono funzioni pure, indipendenti da React. Prendono lo stato e ne restituiscono uno nuovo.
+- Il salvataggio nel browser passa da una [piccola interfaccia](src/archivio/archivio.ts), pensata per essere sostituita da un server.
+- I test sono 378 su regole e pagine, più 37 nel browser con Playwright. Questi ultimi aprono il menu di ogni ruolo a tre larghezze, dal telefono al PC.
 
 ## Avvio
 
-Serve Node.js 20 o successivo.
+Serve Node.js 20.19, 22.13 o una versione più recente.
 
-```powershell
+```bash
 npm install
 npm run dev
 ```
 
-Altri comandi:
-
 | Comando | Cosa fa |
 |---|---|
-| `npm run build` | Crea in `dist` i file pronti per qualsiasi hosting statico |
-| `npm run preview` | Apre in locale la versione creata da `build` |
-| `npm test` | Prova regole, permessi e pagine |
-| `npm run e2e` | Prova i percorsi e ogni ruolo in Microsoft Edge |
-
-## Mostrarla a un club
-
-"Personalizza la demo", nella pagina iniziale o nel menu, cambia nome e colore e crea un link da inviare, per esempio `?club=Real%20Borgo&colore=7A1432`. Lo stemma resta generico: usare quello vero richiede il permesso del club.
-
-## Come è fatta
-
-React, TypeScript e Vite, senza server.
-
-- `src/dominio`: le regole. Chi vede cosa, chi scrive a chi, cosa succede a ogni azione. `vista.ts` produce i dati già filtrati per chi guarda.
-- `src/dati`: i dati inventati e il catalogo degli esercizi.
-- `src/archivio`: il salvataggio nel browser, sostituibile con un server.
-- `src/pagine`, `src/ui`, `src/stile`: le schermate.
-- `src/percorsi`: i percorsi guidati.
-- `src/figure`: le figure animate degli esercizi. Sono facoltative: un esercizio senza figura resta completo.
-
-La data della demo è ferma a giovedì 17 dicembre 2026, così i dati restano coerenti in qualsiasi giorno la si apra.
-
-Progetto e piano di lavoro sono in `docs/superpowers`.
+| `npm test` | Esegue i test su regole e pagine |
+| `npm run e2e` | Esegue i test nel browser (usa Microsoft Edge) |
+| `npm run build` | Crea in `dist` i file per un hosting statico |
 
 ## Limiti
 
-- **I permessi sono dimostrativi.** Tutti i dati sono nel browser e una persona esperta può leggerli. Non inserire mai dati veri.
-- Ogni dispositivo ha la sua copia: due telefoni non si scambiano dati.
-- Le notifiche sono solo dentro l'applicazione. I video non sono inclusi.
-- Gli accorgimenti degli esercizi sono dimostrativi e vanno controllati da un preparatore prima di un uso reale.
+Club, persone e dati sono inventati, e la data è ferma al 17 dicembre 2026. Tutto vive nel browser: due dispositivi non si scambiano dati e chi è esperto può aggirare i permessi, quindi non vanno inseriti dati veri. Anche i consigli sugli esercizi sono dimostrativi.
 
-## Per una versione reale
-
-Servono account e controlli dei permessi sul server, protezione e consensi per i dati sanitari secondo il GDPR (con attenzione ai minorenni), notifiche sul telefono e collegamento ai sistemi GPS.
+Una versione reale avrebbe bisogno di account, permessi controllati dal server e una gestione dei dati sanitari conforme al GDPR.
 
 ## Licenze
 
-I materiali di terzi sono elencati in [LICENZE.md](LICENZE.md). Le immagini del dataset di esercizi appartengono a Gym visual e non sono incluse.
+I materiali di terzi sono elencati in [LICENZE.md](LICENZE.md).
