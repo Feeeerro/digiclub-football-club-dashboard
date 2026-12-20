@@ -30,7 +30,7 @@ for (const ruolo of RUOLI) test(`${ruolo}: ogni voce di menu, a ogni larghezza`,
 
 test('un indirizzo non permesso riporta a Oggi con una spiegazione', async ({ page }) => {
   await entra(page, 'Allenatore')
-  await page.goto('/#/area-medica/sartori')
+  await page.goto('/#/area-medica/arrigoni')
   await expect(page.getByText('Questa pagina non è disponibile per il tuo ruolo')).toBeVisible()
   await expect(page).toHaveURL(/#\/oggi$/)
 })

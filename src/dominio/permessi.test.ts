@@ -24,19 +24,19 @@ test('fuori dalla dirigenza solo l’allenatore scrive al direttore sportivo', (
   expect(chi).toEqual(['allenatore'])
 })
 test('il giocatore scrive a team manager, staff e fisioterapista, mai ai compagni', () => {
-  expect(personePermesse(s, 'sartori').map(ruoloDi).sort()).toEqual(['all-portieri', 'allenatore', 'analyst', 'fisio', 'preparatore', 'tm', 'vice'])
+  expect(personePermesse(s, 'arrigoni').map(ruoloDi).sort()).toEqual(['all-portieri', 'allenatore', 'analyst', 'fisio', 'preparatore', 'tm', 'vice'])
 })
-test('l’allenatore dei portieri tra i giocatori scrive solo ai tre portieri', () => {
+test('l’allenatore dei portieri tra i giocatori scrive solo ai due portieri', () => {
   const giocatori = personePermesse(s, id('all-portieri')).filter(i => s.persone.find(p => p.id === i)!.area === 'spogliatoio')
-  expect(giocatori).toEqual(['bassi', 'orlandi', 'carli'])
+  expect(giocatori).toEqual(['mercorelli', 'conicella'])
 })
 test('puoScrivereA controlla sia i gruppi sia le persone', () => {
-  expect(puoScrivereA(s, 'sartori', { tipo: 'gruppo', gruppo: 'squadra' })).toBe(false)
-  expect(puoScrivereA(s, 'sartori', { tipo: 'persona', id: 'longo' })).toBe(true)
-  expect(puoScrivereA(s, 'sartori', { tipo: 'persona', id: 'non-esiste' })).toBe(false)
+  expect(puoScrivereA(s, 'arrigoni', { tipo: 'gruppo', gruppo: 'squadra' })).toBe(false)
+  expect(puoScrivereA(s, 'arrigoni', { tipo: 'persona', id: 'longo' })).toBe(true)
+  expect(puoScrivereA(s, 'arrigoni', { tipo: 'persona', id: 'non-esiste' })).toBe(false)
 })
 test('dati atletici: il giocatore vede i propri, l’allenatore dei portieri solo i portieri, gli altri tutti', () => {
-  expect(giocatoriVisibili(s, 'sartori')).toEqual(['sartori'])
-  expect(giocatoriVisibili(s, id('all-portieri'))).toEqual(['bassi', 'orlandi', 'carli'])
+  expect(giocatoriVisibili(s, 'arrigoni')).toEqual(['arrigoni'])
+  expect(giocatoriVisibili(s, id('all-portieri'))).toEqual(['mercorelli', 'conicella'])
   for (const r of ['allenatore', 'vice', 'preparatore', 'analyst', 'fisio', 'ds', 'tm'] as const) expect(giocatoriVisibili(s, id(r))).toHaveLength(24)
 })

@@ -38,7 +38,7 @@ test('il fastidio con le proprie mani, dal telefono', async ({ page }) => {
   await page.getByLabel('Dove').selectOption('Ginocchio')
   await page.getByRole('button', { name: 'Invia', exact: true }).click()
   await avanti(page).click()
-  await expect(page.getByRole('link', { name: /Luca Sartori/ }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /Andrea Arrigoni/ }).first()).toBeVisible()
   await avanti(page).click()
   await page.getByRole('button', { name: 'Fissa la visita' }).click()
   await avanti(page).click()

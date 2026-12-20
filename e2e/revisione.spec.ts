@@ -7,7 +7,7 @@ test('dati salvati che rompono una pagina: si riparte da un pulsante', async ({ 
   await entra(page, 'Giocatore')
   await page.evaluate(() => {
     const x = JSON.parse(localStorage.getItem('club-demo')!)
-    x.stato.visite.push({ id: 'v-rotta', giocatoreId: 'sartori', quando: 'T17:00', motivo: '' })
+    x.stato.visite.push({ id: 'v-rotta', giocatoreId: 'arrigoni', quando: 'T17:00', motivo: '' })
     localStorage.setItem('club-demo', JSON.stringify(x))
   })
   await page.goto('/#/area-medica')
@@ -27,7 +27,7 @@ test('cambiare ruolo con un messaggio aperto non lo segna letto', async ({ page 
   await page.getByRole('link', { name: /Pullman/ }).click()
   await expect(page.getByText('Letta da 0 su 24')).toBeVisible()
   await page.getByLabel('Stai guardando come').locator('visible=true').selectOption('Giocatore')
-  await expect(page.getByRole('heading', { name: 'Ciao Luca' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ciao Andrea' })).toBeVisible()
   const letture = await page.evaluate(() => JSON.parse(localStorage.getItem('club-demo')!).stato.comunicazioni.find((c: { oggetto: string }) => c.oggetto === 'Pullman').letture)
   expect(letture).toEqual({})
   await expect(page.getByRole('main').getByRole('link', { name: /Pullman/ })).toBeVisible()
@@ -72,7 +72,7 @@ test('l’avviso "Demo con dati inventati" resta in vista scorrendo, senza copri
 test('"Disponibile" sta su una riga sola nel modulo del fisioterapista', async ({ page }) => {
   await page.setViewportSize(TELEFONO)
   await entra(page, 'Fisioterapista')
-  await page.goto('/#/area-medica/sartori')
+  await page.goto('/#/area-medica/arrigoni')
   const righe = await page.locator('.scelte label').filter({ hasText: 'Disponibile' }).evaluate(e => {
     const r = document.createRange(); r.selectNodeContents(e)
     return new Set([...r.getClientRects()].filter(x => x.width > 1 && x.height < 40).map(x => Math.round(x.top))).size

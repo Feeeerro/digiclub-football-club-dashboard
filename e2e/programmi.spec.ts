@@ -37,10 +37,10 @@ for (const width of LARGHEZZE) {
 
     await entra(page, 'Preparatore atletico')
     await page.goto('/#/dati/gps/inserisci')
-    await expect(page.getByLabel('Distanza, km, Giacomo Neri')).toBeVisible()
-    await page.getByLabel('Massima, km/h, Giacomo Neri').focus()
+    await expect(page.getByLabel('Distanza, km, Roberto Ferrari')).toBeVisible()
+    await page.getByLabel('Massima, km/h, Roberto Ferrari').focus()
     // Scorrendo di lato si vede ancora di chi è la riga.
-    const nome = await page.getByRole('cell', { name: 'Giacomo Neri', exact: true }).boundingBox()
+    const nome = await page.getByRole('cell', { name: 'Roberto Ferrari', exact: true }).boundingBox()
     expect(nome!.x).toBeGreaterThanOrEqual(0)
     expect(await sborda(page)).toBe(0); await foto('gps')
 

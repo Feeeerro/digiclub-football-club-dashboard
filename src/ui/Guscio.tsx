@@ -24,7 +24,7 @@ const Club = () => <Link to="/oggi" className="club"><Stemma /><span>{useClub().
 const GRUPPI: [string, RuoloId[]][] = [
   ['Dirigenza', ['ds', 'tm']], ['Area tecnica', ['allenatore', 'vice', 'all-portieri', 'preparatore', 'analyst']], ['Area medica', ['fisio']], ['Spogliatoio', ['giocatore']],
 ]
-export const GIOCATORE_BASE = 'sartori'
+export const GIOCATORE_BASE = 'arrigoni'
 export const personaDelRuolo = (profili: Persona[], r: RuoloId) => r === 'giocatore' ? GIOCATORE_BASE : profili.find(p => p.ruolo === r)!.id
 
 function CambioRuolo() {

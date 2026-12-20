@@ -10,10 +10,10 @@ test.each(RUOLI)('%s ha Oggi, Messaggi e Allenamenti nella barra in basso e ogni
 })
 test('le aree riservate restano chiuse agli altri ruoli', () => {
   expect(percorsoPermesso('allenatore', '/area-medica')).toBe(false)
-  expect(percorsoPermesso('ds', '/area-medica/sartori')).toBe(false)
-  expect(percorsoPermesso('giocatore', '/squadra/neri')).toBe(false)
-  expect(percorsoPermesso('galli' as RuoloId, '/boh')).toBe(false)
-  expect(percorsoPermesso('fisio', '/area-medica/sartori')).toBe(true)
+  expect(percorsoPermesso('ds', '/area-medica/arrigoni')).toBe(false)
+  expect(percorsoPermesso('giocatore', '/squadra/ferrari')).toBe(false)
+  expect(percorsoPermesso('mazzocchetti' as RuoloId, '/boh')).toBe(false)
+  expect(percorsoPermesso('fisio', '/area-medica/arrigoni')).toBe(true)
   expect(percorsoPermesso('giocatore', '/crediti')).toBe(true)
 })
 test('lo spazio interno ha il nome della propria area', () => {

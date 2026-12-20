@@ -8,7 +8,7 @@ const OGGI = 'seduta-2026-12-17'
 /** Il preparatore deve ancora caricare questi dati: nella demo si può provare a farlo. */
 const SENZA_GPS = 'seduta-2026-12-16'
 const giocatori = PERSONE.filter(p => p.area === 'spogliatoio')
-const fermoDal: Record<string, string> = { vitale: '2026-11-29', fabbri: '2026-12-13' }
+const fermoDal: Record<string, string> = { formiconi: '2026-11-29', petrella: '2026-12-13' }
 // fatica media e chilometri tipici per giorno della settimana (0 = domenica, partita)
 const tipico: Record<number, [number, number]> = { 0: [7.8, 10.2], 2: [6.1, 6.9], 3: [7.4, 8.6], 4: [5.2, 7.6], 5: [4.8, 5.4], 6: [3.9, 3.8] }
 const unDecimale = (n: number) => Math.round(n * 10) / 10
@@ -27,7 +27,7 @@ function misure() {
       const c = carattere.get(p.id)!, portiere = p.reparto === 'portieri'
       // Assenza occasionale per chi è in rosa, mai oggi.
       if (r() < 0.04 && x.id !== OGGI) continue
-      const distanzaKm = p.id === 'sartori' && x.id === OGGI ? 8.4 : unDecimale(km * (portiere ? 0.5 : 1) * (1 + c * 0.14 + (r() - 0.5) * 0.12))
+      const distanzaKm = p.id === 'arrigoni' && x.id === OGGI ? 8.4 : unDecimale(km * (portiere ? 0.5 : 1) * (1 + c * 0.14 + (r() - 0.5) * 0.12))
       const dato = {
         giocatoreId: p.id, sedutaId: x.id, data: x.inizio.slice(0, 10), distanzaKm,
         altaVelocitaM: Math.round(distanzaKm * (portiere ? 18 : 78) * (0.85 + r() * 0.3)),
@@ -35,8 +35,8 @@ function misure() {
         velocitaMax: unDecimale((portiere ? 26 : p.reparto === 'attaccanti' ? 31.5 : 30) + c * 2 + r() * 1.6),
       }
       if (x.partecipanti === 'squadra' && x.id !== SENZA_GPS) gps.push(dato)
-      // Sartori e Leone devono ancora rispondere sull'allenamento di oggi.
-      if (x.id === OGGI && ['sartori', 'leone'].includes(p.id)) continue
+      // Arrigoni e Mercuri devono ancora rispondere sull'allenamento di oggi.
+      if (x.id === OGGI && ['arrigoni', 'mercuri'].includes(p.id)) continue
       questionari.push({
         id: `q-${x.id}-${p.id}`, sedutaId: x.id, giocatoreId: p.id,
         fatica: Math.max(1, Math.min(10, Math.round(fatica + c * 1.6 + (r() - 0.5) * 1.8))), compilato: dopoMinuti(fine, 5 + Math.floor(r() * 90)),

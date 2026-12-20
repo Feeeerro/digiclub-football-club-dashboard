@@ -1,22 +1,25 @@
 import type { AreaId, Persona, Reparto, RuoloId } from '../dominio/tipi'
 
-const staff = (nome: string, cognome: string, ruolo: RuoloId, area: AreaId): Persona => ({ id: cognome.toLowerCase(), nome, cognome, ruolo, area })
+/** L'id viene dal cognome: minuscole, spazi sostituiti da trattini (Di Teodoro → di-teodoro). */
+const idDa = (cognome: string) => cognome.toLowerCase().replace(/\s+/g, '-')
+const staff = (nome: string, cognome: string, ruolo: RuoloId, area: AreaId): Persona => ({ id: idDa(cognome), nome, cognome, ruolo, area })
 const rosa = (reparto: Reparto, elenco: [number, string, string][]): Persona[] =>
-  elenco.map(([numero, nome, cognome]) => ({ id: cognome.toLowerCase(), nome, cognome, numero, reparto, ruolo: 'giocatore', area: 'spogliatoio' }))
+  elenco.map(([numero, nome, cognome]) => ({ id: idDa(cognome), nome, cognome, numero, reparto, ruolo: 'giocatore', area: 'spogliatoio' }))
 
 export const PERSONE: Persona[] = [
-  staff('Paolo', 'Marchetti', 'ds', 'dirigenza'),
-  staff('Elena', 'Riva', 'tm', 'dirigenza'),
-  staff('Stefano', 'Galli', 'allenatore', 'tecnica'),
-  staff('Marco', 'Testa', 'vice', 'tecnica'),
-  staff('Dario', 'Poli', 'all-portieri', 'tecnica'),
-  staff('Giulia', 'Serra', 'preparatore', 'tecnica'),
-  staff('Andrea', 'Motta', 'analyst', 'tecnica'),
+  staff('Francesco', 'De Nicola', 'ds', 'dirigenza'),
+  staff('Luigi', 'De Luca', 'tm', 'dirigenza'),
+  staff('Francesco', 'Mazzocchetti', 'allenatore', 'tecnica'),
+  staff('Fabrizio', 'Clemente', 'vice', 'tecnica'),
+  staff('Cristian', 'Di Quinzio', 'all-portieri', 'tecnica'),
+  staff('Luca', 'Giovannone', 'preparatore', 'tecnica'),
+  staff('Andrea', 'Montini', 'analyst', 'tecnica'),
   staff('Chiara', 'Longo', 'fisio', 'medica'),
-  ...rosa('portieri', [[1, 'Tommaso', 'Bassi'], [12, 'Pietro', 'Orlandi'], [22, 'Nicolò', 'Carli']]),
-  ...rosa('difensori', [[2, 'Davide', 'Ferrante'], [3, 'Simone', 'Morelli'], [5, 'Riccardo', 'Vitale'], [6, 'Giacomo', 'Neri'],
-    [13, 'Mattia', 'Pagani'], [14, 'Filippo', 'Rinaldi'], [15, 'Alberto', 'Costa'], [23, 'Samuele', 'Guerra']]),
-  ...rosa('centrocampisti', [[4, 'Matteo', 'Leone'], [8, 'Luca', 'Sartori'], [10, 'Diego', 'Valenti'], [16, 'Edoardo', 'Monti'],
-    [18, 'Enrico', 'Silvestri'], [19, 'Cesare', 'Fabbri'], [20, 'Michele', 'Donati'], [21, 'Jacopo', 'Greco']]),
-  ...rosa('attaccanti', [[7, 'Kevin', 'Barone'], [9, 'Gabriele', 'Martini'], [11, 'Omar', 'Grandi'], [17, 'Christian', 'Villa'], [24, 'Nico', 'Colombo']]),
+  ...rosa('portieri', [[1, 'Simone', 'Mercorelli'], [12, 'Andrea', 'Conicella']]),
+  ...rosa('difensori', [[2, 'Roberto', 'Taddei'], [3, 'Gianmaria', 'Palazzese'], [5, 'Giovanni', 'Formiconi'], [21, 'Lorenzo', 'Pulsoni'], [24, 'Roberto', 'Ferrari'],
+    [33, 'Nicolai', 'Perpetuini'], [36, 'Daniele', 'Di Teodoro'], [72, 'Gabriele', 'Quacquarelli']]),
+  ...rosa('centrocampisti', [[6, 'Andrea', 'Arrigoni'], [8, 'Flavio', 'Tataranni'], [9, 'Leonardo', 'Cardilli'], [10, 'Luca', 'Mercuri'],
+    [16, 'Davide', 'Di Cairano'], [28, 'Filippo', 'Di Blasio'], [29, 'Manuel', 'Di Palma'], [30, 'Ettore', 'Di Sabatino'],
+    [57, 'Riccardo', 'Petrella'], [87, 'Moustapha', 'Gueye']]),
+  ...rosa('attaccanti', [[7, 'Pasquale', 'Iaccarino'], [17, 'Federico', 'Moretti'], [32, 'Saveriano', 'Infantino'], [90, 'Lorenzo', 'Melloni']]),
 ]

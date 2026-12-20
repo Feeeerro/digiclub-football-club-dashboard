@@ -6,8 +6,8 @@ const rotta = { getItem: () => { throw new Error('bloccata') }, setItem: () => {
 
 test('salva e ricarica lo stesso stato', () => {
   const a = archivioBrowser(memoria()), stato = { ...statoIniziale(), ora: '2026-12-17T16:10' }
-  expect(a.salva({ stato, personaId: 'sartori' })).toBe(true)
-  expect(a.carica()).toEqual({ stato, personaId: 'sartori' })
+  expect(a.salva({ stato, personaId: 'arrigoni' })).toBe(true)
+  expect(a.carica()).toEqual({ stato, personaId: 'arrigoni' })
 })
 test('la prima volta parte dai dati iniziali, senza avvisi', () => {
   expect(archivioBrowser(memoria()).carica()).toEqual({ stato: statoIniziale() })

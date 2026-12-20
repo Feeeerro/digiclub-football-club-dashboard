@@ -7,28 +7,28 @@ const giocatori = s.persone.filter(p => p.area === 'spogliatoio')
 
 test('la rosa ha 24 giocatori per reparto, tutti con lo stesso ruolo, e 8 persone di staff', () => {
   const n = (r: Reparto) => giocatori.filter(p => p.reparto === r).length
-  expect([n('portieri'), n('difensori'), n('centrocampisti'), n('attaccanti')]).toEqual([3, 8, 8, 5])
+  expect([n('portieri'), n('difensori'), n('centrocampisti'), n('attaccanti')]).toEqual([2, 8, 10, 4])
   expect(new Set(giocatori.map(p => p.ruolo))).toEqual(new Set(['giocatore']))
   expect(s.persone).toHaveLength(32)
   expect(new Set(giocatori.map(p => p.numero)).size).toBe(24)
   expect(new Set(s.persone.map(p => p.id)).size).toBe(32)
 })
-test('si parte da 20 disponibili, 2 a rischio e 2 fermi, con Sartori disponibile', () => {
+test('si parte da 20 disponibili, 2 a rischio e 2 fermi, con Arrigoni disponibile', () => {
   const n = (d: Disponibilita) => s.statiFisici.filter(x => x.stato === d).length
   expect([n('disponibile'), n('a-rischio'), n('fermo')]).toEqual([20, 2, 2])
-  expect(s.statiFisici.find(x => x.giocatoreId === 'sartori')!.stato).toBe('disponibile')
-  expect(s.statiFisici.find(x => x.giocatoreId === 'vitale')!.rientro).toBe('2027-01-10')
-  expect(s.statiFisici.find(x => x.giocatoreId === 'fabbri')!.rientro).toBe('2026-12-28')
+  expect(s.statiFisici.find(x => x.giocatoreId === 'arrigoni')!.stato).toBe('disponibile')
+  expect(s.statiFisici.find(x => x.giocatoreId === 'formiconi')!.rientro).toBe('2027-01-10')
+  expect(s.statiFisici.find(x => x.giocatoreId === 'petrella')!.rientro).toBe('2026-12-28')
 })
-test('Sartori deve ancora rispondere sull’allenamento di oggi', () => {
+test('Arrigoni deve ancora rispondere sull’allenamento di oggi', () => {
   const oggi = s.sedute.find(x => x.id === 'seduta-2026-12-17')!
   expect(oggi.inizio).toBe('2026-12-17T10:00')
-  expect(s.questionari.some(q => q.sedutaId === oggi.id && q.giocatoreId === 'sartori')).toBe(false)
+  expect(s.questionari.some(q => q.sedutaId === oggi.id && q.giocatoreId === 'arrigoni')).toBe(false)
   expect(s.questionari.some(q => q.sedutaId === oggi.id)).toBe(true)
 })
 test('la prossima partita è domenica 20 alle 14:30 ed è quella delle convocazioni', () => {
   expect(s.sedute.find(x => x.id === s.convocazione.partitaId)).toMatchObject({ tipo: 'partita', inizio: '2026-12-20T14:30' })
-  expect(s.convocazione.convocati).toContain('sartori')
+  expect(s.convocazione.convocati).toContain('arrigoni')
   expect(s.convocazione.pubblicata).toBeUndefined()
 })
 test('nessuna schermata parte vuota', () => {

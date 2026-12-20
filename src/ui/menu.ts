@@ -45,7 +45,7 @@ export function menuPer(ruolo: RuoloId): VoceMenu[] {
 
 const radice = (p: string) => '/' + (p.split('/')[1] ?? '')
 
-/** Una pagina di dettaglio segue la sua sezione: se /squadra è nel menu, lo è anche /squadra/neri. */
+/** Una pagina di dettaglio segue la sua sezione: se /squadra è nel menu, lo è anche /squadra/ferrari. */
 export function percorsoPermesso(ruolo: RuoloId, percorso: string): boolean {
   if (!AREA[ruolo]) return false
   const aperte = menuPer(ruolo).flatMap(v => [v.percorso, ...(v.figli ?? []).map(f => f.percorso)]).map(radice)

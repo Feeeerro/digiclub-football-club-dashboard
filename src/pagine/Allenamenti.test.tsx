@@ -4,7 +4,7 @@ import { apriPagina } from '../test-aiuti'
 const contenuto = () => within(screen.getByRole('main'))
 
 test('la settimana corrente mostra gli impegni del giocatore e si può sfogliare', async () => {
-  const { utente } = apriPagina('/allenamenti', 'sartori')
+  const { utente } = apriPagina('/allenamenti', 'arrigoni')
   expect(contenuto().getByText('Settimana dal 14 dic al 20 dic')).toBeVisible()
   expect(contenuto().getByText('Rifinitura')).toBeVisible()
   expect(contenuto().queryByText('Portieri: tiri da fuori')).toBeNull()
@@ -12,17 +12,17 @@ test('la settimana corrente mostra gli impegni del giocatore e si può sfogliare
   expect(contenuto().getByText('Settimana dal 21 dic al 27 dic')).toBeVisible()
   expect(contenuto().getByText('Nessun impegno in questa settimana.')).toBeVisible()
 })
-test.each(['galli', 'testa', 'riva'])('%s può aggiungere un appuntamento', chi => {
+test.each(['mazzocchetti', 'clemente', 'de-luca'])('%s può aggiungere un appuntamento', chi => {
   apriPagina('/allenamenti', chi)
   expect(contenuto().getByRole('link', { name: 'Aggiungi' })).toBeVisible()
 })
-test.each(['sartori', 'serra', 'poli', 'longo', 'marchetti', 'motta'])('%s non può creare sedute, neppure dall’indirizzo', chi => {
+test.each(['arrigoni', 'giovannone', 'di-quinzio', 'longo', 'de-nicola', 'montini'])('%s non può creare sedute, neppure dall’indirizzo', chi => {
   apriPagina('/allenamenti/nuova', chi)
   expect(contenuto().queryByRole('button', { name: 'Salva' })).toBeNull()
   expect(contenuto().getByText('Allenamenti, partite ed eventi li fissano il team manager, l’allenatore e l’allenatore in seconda.')).toBeVisible()
 })
 test('l’allenatore crea una seduta e la ritrova nella settimana', async () => {
-  const { utente, stato } = apriPagina('/allenamenti/nuova', 'galli')
+  const { utente, stato } = apriPagina('/allenamenti/nuova', 'mazzocchetti')
   await utente.type(contenuto().getByLabelText('Titolo'), 'Scarico')
   await utente.clear(contenuto().getByLabelText('Data'))
   await utente.type(contenuto().getByLabelText('Data'), '2026-12-21')
@@ -31,12 +31,12 @@ test('l’allenatore crea una seduta e la ritrova nella settimana', async () => 
   expect(contenuto().getByRole('heading', { name: 'Scarico' })).toBeVisible()
 })
 test('una seduta senza titolo non si salva e dice perché', async () => {
-  const { utente } = apriPagina('/allenamenti/nuova', 'galli')
+  const { utente } = apriPagina('/allenamenti/nuova', 'mazzocchetti')
   await utente.click(contenuto().getByRole('button', { name: 'Salva' }))
   expect(contenuto().getByText('Completa titolo, data, ora e durata')).toBeVisible()
 })
 test('annullare chiede conferma', async () => {
-  const { utente, stato } = apriPagina('/allenamenti/seduta-2026-12-18', 'galli')
+  const { utente, stato } = apriPagina('/allenamenti/seduta-2026-12-18', 'mazzocchetti')
   await utente.click(contenuto().getByRole('button', { name: 'Annulla seduta' }))
   expect(stato().sedute.find(x => x.id === 'seduta-2026-12-18')!.annullata).toBeUndefined()
   await utente.click(screen.getByRole('button', { name: 'Sì, annulla' }))
@@ -44,42 +44,42 @@ test('annullare chiede conferma', async () => {
   expect(contenuto().getByText('Annullata')).toBeVisible()
 })
 test('questionario: con "No" bastano due scelte e l’invio', async () => {
-  const { utente, stato } = apriPagina('/allenamenti/seduta-2026-12-17', 'sartori')
+  const { utente, stato } = apriPagina('/allenamenti/seduta-2026-12-17', 'arrigoni')
   await utente.click(contenuto().getByRole('radio', { name: '7' }))
   await utente.click(contenuto().getByRole('radio', { name: 'No' }))
   expect(contenuto().queryByLabelText('Dove')).toBeNull()
   await utente.dblClick(contenuto().getByRole('button', { name: 'Invia' }))
-  expect(stato().questionari.filter(q => q.giocatoreId === 'sartori' && q.sedutaId === 'seduta-2026-12-17')).toMatchObject([{ fatica: 7 }])
+  expect(stato().questionari.filter(q => q.giocatoreId === 'arrigoni' && q.sedutaId === 'seduta-2026-12-17')).toMatchObject([{ fatica: 7 }])
   expect(screen.getByText('Grazie, risposta registrata')).toBeVisible()
   expect(screen.queryByText(/avvisato il fisioterapista/)).toBeNull()
   expect(contenuto().getByText(/La tua fatica: 7/)).toBeVisible()
 })
 test('questionario: con "Sì" chiede dove, lato e intensità, poi avvisa il fisioterapista', async () => {
-  const { utente, stato } = apriPagina('/allenamenti/seduta-2026-12-17', 'sartori')
+  const { utente, stato } = apriPagina('/allenamenti/seduta-2026-12-17', 'arrigoni')
   await utente.click(contenuto().getByRole('radio', { name: '7' }))
   await utente.click(contenuto().getByRole('radio', { name: 'Sì' }))
   await utente.click(contenuto().getByRole('button', { name: 'Invia' }))
   expect(contenuto().getByText('Indica dove senti fastidio')).toBeVisible()
-  expect(stato().segnalazioni.some(x => x.giocatoreId === 'sartori')).toBe(false)
+  expect(stato().segnalazioni.some(x => x.giocatoreId === 'arrigoni')).toBe(false)
   await utente.selectOptions(contenuto().getByLabelText('Dove'), 'ginocchio')
   await utente.click(contenuto().getByRole('radio', { name: 'Destro' }))
   await utente.click(contenuto().getByRole('radio', { name: 'Forte' }))
   await utente.click(contenuto().getByRole('button', { name: 'Invia' }))
-  expect(stato().segnalazioni.at(-1)).toMatchObject({ giocatoreId: 'sartori', zona: 'ginocchio', lato: 'destro', intensita: 'forte' })
+  expect(stato().segnalazioni.at(-1)).toMatchObject({ giocatoreId: 'arrigoni', zona: 'ginocchio', lato: 'destro', intensita: 'forte' })
   expect(screen.getByText('Grazie, abbiamo avvisato il fisioterapista')).toBeVisible()
 })
 test('senza fatica o senza risposta sul fastidio spiega cosa manca', async () => {
-  const { utente } = apriPagina('/allenamenti/seduta-2026-12-17', 'sartori')
+  const { utente } = apriPagina('/allenamenti/seduta-2026-12-17', 'arrigoni')
   await utente.click(contenuto().getByRole('button', { name: 'Invia' }))
   expect(contenuto().getByText('Scegli un valore da 1 a 10 e indica se hai sentito fastidio')).toBeVisible()
 })
 test('lo staff vede la fatica media e chi non ha risposto', () => {
-  apriPagina('/allenamenti/seduta-2026-12-17', 'serra')
+  apriPagina('/allenamenti/seduta-2026-12-17', 'giovannone')
   expect(contenuto().getByText(/Fatica media/)).toBeVisible()
-  expect(contenuto().getByText(/Devono ancora rispondere: Matteo Leone, Luca Sartori/)).toBeVisible()
+  expect(contenuto().getByText(/Devono ancora rispondere: Andrea Arrigoni, Luca Mercuri/)).toBeVisible()
 })
 test('il team manager aggiunge una partita o un evento extra campo scegliendo il tipo', async () => {
-  const { utente, stato } = apriPagina('/allenamenti/nuova', 'riva')
+  const { utente, stato } = apriPagina('/allenamenti/nuova', 'de-luca')
   await utente.click(contenuto().getByRole('radio', { name: 'Partita' }))
   expect(contenuto().getByLabelText('Luogo')).toHaveValue('Stadio comunale')
   await utente.click(contenuto().getByRole('radio', { name: 'Evento extra campo' }))
@@ -91,7 +91,7 @@ test('il team manager aggiunge una partita o un evento extra campo scegliendo il
 
 describe('settimana', () => {
   test('il team manager fissa più giorni in una volta sola', async () => {
-    const { utente, stato } = apriPagina('/allenamenti', 'riva'), prima = stato().sedute.length
+    const { utente, stato } = apriPagina('/allenamenti', 'de-luca'), prima = stato().sedute.length
     await utente.click(contenuto().getByRole('link', { name: 'Programma la settimana' }))
     expect(contenuto().getByText('Settimana dal 21 dic al 27 dic')).toBeVisible()
     for (const g of ['martedì', 'giovedì']) await utente.click(contenuto().getByRole('button', { name: `Aggiungi un allenamento, ${g}` }))
@@ -104,14 +104,14 @@ describe('settimana', () => {
     expect(contenuto().getByText('Ripresa')).toBeVisible()
   })
   test('si può ripartire dalla settimana prima', async () => {
-    const { utente, stato } = apriPagina('/allenamenti/settimana', 'riva'), prima = stato().sedute.length
+    const { utente, stato } = apriPagina('/allenamenti/settimana', 'de-luca'), prima = stato().sedute.length
     await utente.click(contenuto().getByRole('button', { name: 'Copia dalla settimana prima' }))
     await utente.click(contenuto().getByRole('button', { name: 'Salva 7 allenamenti' }))
     expect(stato().sedute).toHaveLength(prima + 7)
     expect(stato().sedute.find(x => x.inizio === '2026-12-25T10:00')).toMatchObject({ titolo: 'Tattica e palle inattive', durataMin: 60, programma: [] })
   })
   test('nei giorni passati non si aggiunge niente e si vede ciò che è già fissato', async () => {
-    const { utente } = apriPagina('/allenamenti/settimana', 'galli')
+    const { utente } = apriPagina('/allenamenti/settimana', 'mazzocchetti')
     await utente.click(contenuto().getByRole('button', { name: 'Settimana prima' }))
     expect(contenuto().queryByRole('button', { name: 'Aggiungi un allenamento, martedì' })).toBeNull()
     expect(contenuto().getByRole('button', { name: 'Aggiungi un allenamento, sabato' })).toBeVisible()
@@ -119,7 +119,7 @@ describe('settimana', () => {
     expect(contenuto().getByRole('button', { name: 'Settimana prima' })).toBeDisabled()
   })
   test('gli altri ruoli non la aprono', () => {
-    apriPagina('/allenamenti/settimana', 'serra')
+    apriPagina('/allenamenti/settimana', 'giovannone')
     expect(contenuto().getByText(/li fissano il team manager/)).toBeVisible()
   })
 })

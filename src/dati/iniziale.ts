@@ -7,7 +7,7 @@ import { GPS, QUESTIONARI, TEST } from './misure'
 import { PERSONE } from './persone'
 import { SEDUTE } from './sedute'
 
-const CONVOCATI = ['bassi', 'orlandi', 'ferrante', 'neri', 'pagani', 'rinaldi', 'costa', 'guerra', 'leone', 'sartori', 'valenti', 'monti', 'silvestri', 'donati', 'greco', 'barone', 'martini', 'villa', 'colombo']
+const CONVOCATI = ['mercorelli', 'conicella', 'taddei', 'ferrari', 'quacquarelli', 'di-teodoro', 'perpetuini', 'di-blasio', 'mercuri', 'arrigoni', 'tataranni', 'di-cairano', 'di-sabatino', 'di-palma', 'gueye', 'iaccarino', 'cardilli', 'melloni', 'moretti']
 
 /** Copia nuova a ogni chiamata, così nessuno può modificare per sbaglio i dati di partenza. */
 export const statoIniziale = (): StatoApp => structuredClone({
