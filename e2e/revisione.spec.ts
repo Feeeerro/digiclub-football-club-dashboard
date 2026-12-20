@@ -96,6 +96,6 @@ test('scelto un ruolo dal telefono, la pagina si apre dall’inizio', async ({ p
   // Anche restando su Oggi: cambia solo il ruolo, non l'indirizzo.
   await page.evaluate(() => window.scrollTo(0, 500))
   await page.getByLabel('Stai guardando come').locator('visible=true').selectOption('Preparatore atletico')
-  await expect(page.getByRole('heading', { name: 'Ciao Giulia' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ciao Luca' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
 })
