@@ -22,7 +22,7 @@ export const Stemma = () => {
 const Club = () => <Link to="/oggi" className="club"><Stemma /><span>{useClub().nome}</span></Link>
 
 const GRUPPI: [string, RuoloId[]][] = [
-  ['Dirigenza', ['ds', 'tm']], ['Area tecnica', ['allenatore', 'vice', 'all-portieri', 'preparatore', 'analyst']], ['Area medica', ['fisio']], ['Spogliatoio', ['capitano', 'giocatore']],
+  ['Dirigenza', ['ds', 'tm']], ['Area tecnica', ['allenatore', 'vice', 'all-portieri', 'preparatore', 'analyst']], ['Area medica', ['fisio']], ['Spogliatoio', ['giocatore']],
 ]
 export const GIOCATORE_BASE = 'sartori'
 export const personaDelRuolo = (profili: Persona[], r: RuoloId) => r === 'giocatore' ? GIOCATORE_BASE : profili.find(p => p.ruolo === r)!.id

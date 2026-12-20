@@ -1,7 +1,7 @@
 import type { RuoloId } from '../dominio/tipi'
 import { menuPer, percorsoPermesso } from './menu'
 
-const RUOLI: RuoloId[] = ['ds', 'tm', 'allenatore', 'vice', 'all-portieri', 'preparatore', 'analyst', 'fisio', 'capitano', 'giocatore']
+const RUOLI: RuoloId[] = ['ds', 'tm', 'allenatore', 'vice', 'all-portieri', 'preparatore', 'analyst', 'fisio', 'giocatore']
 
 test.each(RUOLI)('%s ha Oggi, Messaggi e Allenamenti nella barra in basso e ogni voce porta a una pagina permessa', ruolo => {
   const menu = menuPer(ruolo)

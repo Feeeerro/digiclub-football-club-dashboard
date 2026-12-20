@@ -12,7 +12,7 @@ test.each<[RuoloId, string[]]>([
   ['allenatore', ['squadra', 'portieri', 'staff-tecnico']], ['vice', ['squadra', 'portieri', 'staff-tecnico']],
   ['preparatore', ['squadra', 'portieri', 'staff-tecnico']], ['analyst', ['squadra', 'portieri', 'staff-tecnico']],
   ['all-portieri', ['portieri', 'staff-tecnico']], ['fisio', ['squadra', 'staff-tecnico']],
-  ['capitano', ['squadra']], ['giocatore', []],
+  ['giocatore', []],
 ])('gruppi a cui scrive: %s', (r, g) => expect(gruppiPermessi(r)).toEqual(g))
 
 test('la dirigenza scrive a chiunque, mai a sé stessa', () => {
@@ -23,11 +23,8 @@ test('fuori dalla dirigenza solo l’allenatore scrive al direttore sportivo', (
   const chi = s.persone.filter(p => p.area !== 'dirigenza' && personePermesse(s, p.id).includes(id('ds'))).map(p => p.ruolo)
   expect(chi).toEqual(['allenatore'])
 })
-test('il giocatore scrive a team manager, staff, fisioterapista e capitano, non ai compagni', () => {
-  expect(personePermesse(s, 'sartori').map(ruoloDi).sort()).toEqual(['all-portieri', 'allenatore', 'analyst', 'capitano', 'fisio', 'preparatore', 'tm', 'vice'])
-})
-test('il capitano ha gli stessi destinatari di un giocatore, tranne sé stesso', () => {
-  expect(personePermesse(s, id('capitano'))).toHaveLength(7)
+test('il giocatore scrive a team manager, staff e fisioterapista, mai ai compagni', () => {
+  expect(personePermesse(s, 'sartori').map(ruoloDi).sort()).toEqual(['all-portieri', 'allenatore', 'analyst', 'fisio', 'preparatore', 'tm', 'vice'])
 })
 test('l’allenatore dei portieri tra i giocatori scrive solo ai tre portieri', () => {
   const giocatori = personePermesse(s, id('all-portieri')).filter(i => s.persone.find(p => p.id === i)!.area === 'spogliatoio')

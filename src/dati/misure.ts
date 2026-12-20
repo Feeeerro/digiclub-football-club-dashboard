@@ -32,7 +32,7 @@ function misure() {
         scatti: Math.round(distanzaKm * (portiere ? 1 : 2.6) * (0.8 + r() * 0.4)),
         velocitaMax: unDecimale((portiere ? 26 : p.reparto === 'attaccanti' ? 31.5 : 30) + c * 2 + r() * 1.6),
       })
-      // Sartori e il capitano devono ancora rispondere sull'allenamento di oggi.
+      // Sartori e Leone devono ancora rispondere sull'allenamento di oggi.
       if (x.id === OGGI && ['sartori', 'leone'].includes(p.id)) continue
       questionari.push({
         id: `q-${x.id}-${p.id}`, sedutaId: x.id, giocatoreId: p.id,

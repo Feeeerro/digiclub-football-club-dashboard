@@ -6,10 +6,10 @@ import { apriPagina } from '../test-aiuti'
 const contenuto = () => within(screen.getByRole('main'))
 const dove = () => screen.getByTestId('dove').textContent
 
-test('un giocatore può scegliere solo le sue otto persone', () => {
+test('un giocatore può scegliere solo le sue sette persone', () => {
   apriPagina('/comunicazioni/nuova', 'sartori')
   const opzioni = within(contenuto().getByLabelText('A chi')).getAllByRole('option').map(o => o.textContent)
-  expect(opzioni).toHaveLength(9)
+  expect(opzioni).toHaveLength(8)
   expect(opzioni.join()).toContain('Chiara Longo')
   expect(opzioni.join()).not.toMatch(/Marchetti|squadra/i)
 })

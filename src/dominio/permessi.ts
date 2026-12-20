@@ -25,7 +25,6 @@ export function gruppiPermessi(ruolo: RuoloId): Gruppo[] {
     case 'allenatore': case 'vice': case 'preparatore': case 'analyst': return ['squadra', 'portieri', 'staff-tecnico']
     case 'all-portieri': return ['portieri', 'staff-tecnico']
     case 'fisio': return ['squadra', 'staff-tecnico']
-    case 'capitano': return ['squadra']
     case 'giocatore': return []
   }
 }
@@ -36,7 +35,7 @@ export function personePermesse(s: Pick<StatoApp, 'persone'>, daId: string): str
     if (p.ruolo === 'ds') return io.area === 'dirigenza' || io.ruolo === 'allenatore'
     if (io.area === 'dirigenza') return true
     if (p.area !== 'spogliatoio') return true
-    if (io.area === 'spogliatoio') return p.ruolo === 'capitano'
+    if (io.area === 'spogliatoio') return false
     return io.ruolo !== 'all-portieri' || p.reparto === 'portieri'
   }
   return s.persone.filter(p => p.id !== daId && puo(p)).map(p => p.id)

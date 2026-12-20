@@ -1,13 +1,14 @@
+import { puoScrivereA } from '../dominio/permessi'
 import { statoIniziale } from './iniziale'
 import type { Disponibilita, Reparto } from '../dominio/tipi'
 
 const s = statoIniziale()
 const giocatori = s.persone.filter(p => p.area === 'spogliatoio')
 
-test('la rosa ha 24 giocatori per reparto, un capitano e 8 persone di staff', () => {
+test('la rosa ha 24 giocatori per reparto, tutti con lo stesso ruolo, e 8 persone di staff', () => {
   const n = (r: Reparto) => giocatori.filter(p => p.reparto === r).length
   expect([n('portieri'), n('difensori'), n('centrocampisti'), n('attaccanti')]).toEqual([3, 8, 8, 5])
-  expect(giocatori.filter(p => p.ruolo === 'capitano')).toHaveLength(1)
+  expect(new Set(giocatori.map(p => p.ruolo))).toEqual(new Set(['giocatore']))
   expect(s.persone).toHaveLength(32)
   expect(new Set(giocatori.map(p => p.numero)).size).toBe(24)
   expect(new Set(s.persone.map(p => p.id)).size).toBe(32)
@@ -53,4 +54,7 @@ test('niente arriva dal futuro e i dati sono sempre gli stessi', () => {
   const passato = [...s.comunicazioni.map(c => c.inviata), ...s.messaggi.map(m => m.inviata), ...s.questionari.map(q => q.compilato), ...s.notifiche.map(n => n.creata)]
   expect(passato.filter(d => d > s.ora)).toEqual([])
   expect(statoIniziale()).toEqual(s)
+})
+test('ogni comunicazione iniziale rispetta i permessi di chi la manda', () => {
+  expect(s.comunicazioni.filter(c => !puoScrivereA(s, c.mittenteId, c.destinazione)).map(c => c.id)).toEqual([])
 })

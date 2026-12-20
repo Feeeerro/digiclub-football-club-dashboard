@@ -20,7 +20,7 @@ export const numero = (n: number, decimali = 0) => n.toLocaleString('it-IT', { m
 
 export const NOME_RUOLO: Record<RuoloId, string> = {
   ds: 'Direttore sportivo', tm: 'Team manager', allenatore: 'Allenatore', vice: 'Allenatore in seconda', 'all-portieri': 'Allenatore dei portieri',
-  preparatore: 'Preparatore atletico', analyst: 'Match analyst', fisio: 'Fisioterapista', capitano: 'Capitano', giocatore: 'Giocatore',
+  preparatore: 'Preparatore atletico', analyst: 'Match analyst', fisio: 'Fisioterapista', giocatore: 'Giocatore',
 }
 export const NOME_GRUPPO: Record<Gruppo, string> = { squadra: 'Tutta la squadra', portieri: 'Portieri', 'staff-tecnico': 'Staff tecnico', 'area-medica': 'Area medica', dirigenza: 'Dirigenza', tutti: 'Tutto il club' }
 export const NOME_REPARTO: Record<Reparto, string> = { portieri: 'Portieri', difensori: 'Difensori', centrocampisti: 'Centrocampisti', attaccanti: 'Attaccanti' }

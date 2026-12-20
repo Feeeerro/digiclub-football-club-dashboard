@@ -1,6 +1,6 @@
 import type { StatoApp } from './tipi'
 
-export const VERSIONE = 1
+export const VERSIONE = 2
 export const ORA_INIZIALE = '2026-12-17T15:40'
 
 const inMs = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10), +(iso.slice(11, 13) || 0), +(iso.slice(14, 16) || 0))

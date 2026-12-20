@@ -35,7 +35,7 @@ test('l’allenatore dei portieri vede i dati dei soli portieri ma la disponibil
 test('convocazioni: lo staff tecnico le vede in bozza, gli altri solo pubblicate e senza il consiglio sul portiere', () => {
   const bozza = { ...s, convocazione: { ...s.convocazione, portiereConsigliato: 'bassi' } }
   expect(vistaPer(bozza, id('analyst')).convocazione?.portiereConsigliato).toBe('bassi')
-  for (const r of ['giocatore', 'capitano', 'fisio', 'ds', 'tm'] as const) expect(vistaPer(bozza, id(r)).convocazione).toBeUndefined()
+  for (const r of ['giocatore', 'fisio', 'ds', 'tm'] as const) expect(vistaPer(bozza, id(r)).convocazione).toBeUndefined()
   const pubblica = { ...bozza, convocazione: { ...bozza.convocazione, pubblicata: s.ora } }
   expect(vistaPer(pubblica, 'sartori').convocazione).toMatchObject({ convocati: expect.arrayContaining(['sartori']) })
   expect(vistaPer(pubblica, 'sartori').convocazione).not.toHaveProperty('portiereConsigliato')
@@ -50,15 +50,15 @@ test('ognuno legge solo la bacheca della propria area e le proprie notifiche', (
 test('comunicazioni: le vedono mittente, destinatari e chi è in copia', () => {
   const ids = (chi: string) => vistaPer(s, chi).comunicazioni.map(c => c.id)
   expect(ids('marchetti')).toContain('c-mercato')
-  expect(ids('riva')).toContain('c-capitano')
+  expect(ids('riva')).toContain('c-divise')
   expect(ids('riva')).not.toContain('c-mercato')
   expect(ids('neri')).not.toContain('c-scheda')
 })
 test('una risposta la vedono solo il mittente e chi l’ha scritta; le letture altrui no', () => {
   const r = { id: 'rx', autoreId: 'neri', filoDi: 'neri', testo: 'risposta-privata', inviata: s.ora }
-  const con: StatoApp = { ...s, comunicazioni: s.comunicazioni.map(c => c.id === 'c-capitano' ? { ...c, risposte: [r] } : c) }
+  const con: StatoApp = { ...s, comunicazioni: s.comunicazioni.map(c => c.id === 'c-divise' ? { ...c, risposte: [r] } : c) }
   const vede = (chi: string) => JSON.stringify(vistaPer(con, chi)).includes('risposta-privata')
-  expect([vede('leone'), vede('neri'), vede('sartori'), vede('riva')]).toEqual([true, true, false, false])
+  expect([vede('galli'), vede('neri'), vede('sartori'), vede('riva')]).toEqual([true, true, false, false])
   const foto = (chi: string) => Object.keys(vistaPer(s, chi).comunicazioni.find(c => c.id === 'c-foto')!.letture)
   expect(foto('riva')).toHaveLength(21)
   expect(foto('neri')).toEqual(['neri'])

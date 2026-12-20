@@ -38,8 +38,8 @@ export const COMUNICAZIONI: Comunicazione[] = [
   comunicazione({ id: 'c-scheda', da: 'serra', a: 'sartori', oggetto: 'Nuova scheda di forza', inviata: '2026-12-15T16:00',
     testo: 'Ti ho assegnato la scheda Forza gambe. Falla due volte questa settimana, mai il giorno prima della partita.',
     risposte: [{ id: 'r-scheda', autoreId: 'sartori', filoDi: 'sartori', testo: 'Ricevuto, faccio la prima oggi.', inviata: '2026-12-15T16:20' }] }),
-  comunicazione({ id: 'c-capitano', da: 'leone', a: { gruppo: 'squadra' }, oggetto: 'Regalo per il magazziniere', inviata: '2026-12-15T19:30', nonLetta: ['villa'],
-    testo: 'Raccolgo le quote entro venerdì. Dieci euro a testa, le lasciate a me nello spogliatoio.' }),
+  comunicazione({ id: 'c-divise', da: 'galli', a: { gruppo: 'squadra' }, oggetto: 'Divise lavate per domenica', inviata: '2026-12-15T19:30', nonLetta: ['villa'],
+    testo: 'Lasciate la divisa da gara nella cesta dello spogliatoio entro venerdì, così è pronta per domenica.' }),
 ].sort((a, b) => b.inviata.localeCompare(a.inviata))
 
 export const MESSAGGI: Messaggio[] = [

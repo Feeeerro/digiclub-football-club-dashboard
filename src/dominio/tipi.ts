@@ -1,4 +1,4 @@
-export type RuoloId = 'ds' | 'tm' | 'allenatore' | 'vice' | 'all-portieri' | 'preparatore' | 'analyst' | 'fisio' | 'capitano' | 'giocatore'
+export type RuoloId = 'ds' | 'tm' | 'allenatore' | 'vice' | 'all-portieri' | 'preparatore' | 'analyst' | 'fisio' | 'giocatore'
 export type AreaId = 'dirigenza' | 'tecnica' | 'medica' | 'spogliatoio'
 export type Reparto = 'portieri' | 'difensori' | 'centrocampisti' | 'attaccanti'
 export type Gruppo = 'squadra' | 'portieri' | 'staff-tecnico' | 'area-medica' | 'dirigenza' | 'tutti'

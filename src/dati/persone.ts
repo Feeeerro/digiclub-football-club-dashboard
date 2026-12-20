@@ -2,7 +2,7 @@ import type { AreaId, Persona, Reparto, RuoloId } from '../dominio/tipi'
 
 const staff = (nome: string, cognome: string, ruolo: RuoloId, area: AreaId): Persona => ({ id: cognome.toLowerCase(), nome, cognome, ruolo, area })
 const rosa = (reparto: Reparto, elenco: [number, string, string][]): Persona[] =>
-  elenco.map(([numero, nome, cognome]) => ({ id: cognome.toLowerCase(), nome, cognome, numero, reparto, ruolo: numero === 4 ? 'capitano' : 'giocatore', area: 'spogliatoio' }))
+  elenco.map(([numero, nome, cognome]) => ({ id: cognome.toLowerCase(), nome, cognome, numero, reparto, ruolo: 'giocatore', area: 'spogliatoio' }))
 
 export const PERSONE: Persona[] = [
   staff('Paolo', 'Marchetti', 'ds', 'dirigenza'),

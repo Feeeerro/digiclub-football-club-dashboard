@@ -40,7 +40,7 @@ test('aprire una comunicazione la segna letta solo se non è importante', () => 
   const lettura = (x: StatoApp, id: string) => x.comunicazioni.find(c => c.id === id)!.letture.sartori
   expect(lettura(apri(s, 'sartori', 'c-video'), 'c-video')).toBe(s.ora)
   expect(apri(s, 'sartori', 'c-foto')).toBe(s)
-  expect(apri(s, 'riva', 'c-capitano')).toBe(s)
+  expect(apri(s, 'riva', 'c-divise')).toBe(s)
 })
 test('"Ho letto" toglie l’evidenza e conserva il primo orario', () => {
   expect(inEvidenza(vistaPer(s, 'sartori')).map(c => c.id)).toEqual(['c-foto'])
@@ -50,8 +50,8 @@ test('"Ho letto" toglie l’evidenza e conserva il primo orario', () => {
   expect(daLeggere(vistaPer(letta, 'sartori')).map(c => c.id)).toEqual(['c-video', 'c-societa'])
 })
 test('un estraneo non può confermare né rispondere, chi è in copia neppure', () => {
-  expect(() => confermaLettura(s, 'riva', 'c-capitano')).toThrow(ErrorePermesso)
-  expect(() => rispondi(s, 'riva', 'c-capitano', 'Ok')).toThrow(ErrorePermesso)
+  expect(() => confermaLettura(s, 'riva', 'c-divise')).toThrow(ErrorePermesso)
+  expect(() => rispondi(s, 'riva', 'c-divise', 'Ok')).toThrow(ErrorePermesso)
   expect(() => rispondi(s, 'neri', 'c-scheda', 'Ok')).toThrow(ErrorePermesso)
 })
 test('il sollecito avvisa solo chi manca e lo può fare solo il mittente', () => {
@@ -63,13 +63,13 @@ test('il sollecito avvisa solo chi manca e lo può fare solo il mittente', () =>
   expect(() => sollecita(s, 'galli', 'c-foto')).toThrow(ErrorePermesso)
 })
 test('il destinatario risponde nel proprio filo e il mittente può continuare quello scambio', () => {
-  const uno = rispondi(s, 'neri', 'c-capitano', ' Va bene ')
-  const due = rispondi(uno, 'leone', 'c-capitano', 'Grazie', 'neri')
-  expect(due.comunicazioni.find(c => c.id === 'c-capitano')!.risposte).toMatchObject([{ autoreId: 'neri', filoDi: 'neri', testo: 'Va bene' }, { autoreId: 'leone', filoDi: 'neri', testo: 'Grazie' }])
-  expect(nuoveNotifiche(uno).map(n => n.perId)).toEqual(['leone'])
+  const uno = rispondi(s, 'neri', 'c-divise', ' Va bene ')
+  const due = rispondi(uno, 'galli', 'c-divise', 'Grazie', 'neri')
+  expect(due.comunicazioni.find(c => c.id === 'c-divise')!.risposte).toMatchObject([{ autoreId: 'neri', filoDi: 'neri', testo: 'Va bene' }, { autoreId: 'galli', filoDi: 'neri', testo: 'Grazie' }])
+  expect(nuoveNotifiche(uno).map(n => n.perId)).toEqual(['galli'])
   expect(nuoveNotifiche(due, uno).map(n => n.perId)).toEqual(['neri'])
-  expect(() => rispondi(s, 'leone', 'c-capitano', 'A chi?')).toThrow()
-  expect(() => rispondi(s, 'neri', 'c-capitano', ' ')).toThrow('Scrivi una risposta')
+  expect(() => rispondi(s, 'galli', 'c-divise', 'A chi?')).toThrow()
+  expect(() => rispondi(s, 'neri', 'c-divise', ' ')).toThrow('Scrivi una risposta')
 })
 test('la bacheca: si scrive nella propria area e si avvisano i colleghi', () => {
   const d = scriviMessaggio(s, 'galli', 'Riunione alle 9')

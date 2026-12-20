@@ -5,7 +5,7 @@ import { ultimeSedute } from '../dominio/misure'
 import { personePermesse } from '../dominio/permessi'
 import type { Disponibilita, Reparto } from '../dominio/tipi'
 import { useVista } from '../stato/AppProvider'
-import { dataLunga, NOME_REPARTO, NOME_RUOLO, quando } from '../ui/formato'
+import { dataLunga, NOME_REPARTO, quando } from '../ui/formato'
 import { ArrowLeft, CheckCircle } from '../ui/icone'
 import { nomeIntero } from '../ui/persone'
 import { ElencoGiocatori } from '../ui/ElencoGiocatori'
@@ -55,7 +55,7 @@ export function SchedaGiocatore() {
     <>
       {indietro}
       <div className="testa-pagina">
-        <div className="azioni"><NumeroMaglia numero={p.numero} /><div><h1>{nomeIntero(v, p.id)}</h1><p className="muto">{NOME_REPARTO[p.reparto!]}{p.ruolo === 'capitano' && `, ${NOME_RUOLO.capitano}`}</p></div></div>
+        <div className="azioni"><NumeroMaglia numero={p.numero} /><div><h1>{nomeIntero(v, p.id)}</h1><p className="muto">{NOME_REPARTO[p.reparto!]}</p></div></div>
         {personePermesse(v, v.io.id).includes(p.id) && <Link to={`/comunicazioni/nuova?a=${p.id}`} className="bottone secondo">Scrivi</Link>}
       </div>
       <section className="carta">

@@ -63,9 +63,9 @@ export function simulaLetture(s: StatoApp, comId: string, quanti: number): Stato
 function arrivanoAltriMessaggi(s: StatoApp): StatoApp {
   const squadra = { tipo: 'gruppo', gruppo: 'squadra' } as const
   const altri = [
-    ['leone', 'Chi ha preso il mio borsone?', 'È blu, con il numero 4. L’ho lasciato vicino alla porta.'],
+    ['motta', 'Roccaverde, le rimesse laterali', 'Ho aggiunto due note alla scheda. Guardatele con calma.'],
     ['serra', 'Bottigliette d’acqua', 'Domani ognuno porti la propria borraccia, per favore.'],
-    ['leone', 'Trovato, grazie!', 'Il borsone era in palestra. Scusate per il disturbo.'],
+    ['longo', 'Fasciature prima della rifinitura', 'Sabato chi ne ha bisogno venga da me alle 9:30.'],
   ]
   let n = simulaLetture(s, trovaRitrovo(s)!.id, 19)
   for (const [da, oggetto, testo] of altri) n = inviaComunicazione({ ...n, ora: dopoMinuti(n.ora, 4) }, da, { destinazione: squadra, oggetto, testo, importante: false })

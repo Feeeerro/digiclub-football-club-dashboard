@@ -10,7 +10,7 @@ const aggiornaStato = (s: StatoApp, id: string, f: (x: StatoFisico) => StatoFisi
 export const NOME_STATO: Record<Disponibilita, string> = { disponibile: 'Disponibile', 'a-rischio': 'A rischio', fermo: 'Fermo' }
 
 export function segnalaFastidio(s: StatoApp, giocatoreId: string, d: DatiFastidio): StatoApp {
-  const { cognome } = richiediRuolo(s, giocatoreId, 'giocatore', 'capitano')
+  const { cognome } = richiediRuolo(s, giocatoreId, 'giocatore')
   if (!d.zona) throw new Error('Indica dove senti fastidio')
   const fermo = s.statiFisici.find(x => x.giocatoreId === giocatoreId)?.stato === 'fermo'
   const [id, conId] = nuovoId(s, 's')

@@ -5,7 +5,7 @@ export interface VoceMenu { percorso: string; etichetta: string; icona: Icon; fi
 
 export const AREA: Record<RuoloId, AreaId> = {
   ds: 'dirigenza', tm: 'dirigenza', allenatore: 'tecnica', vice: 'tecnica', 'all-portieri': 'tecnica', preparatore: 'tecnica', analyst: 'tecnica',
-  fisio: 'medica', capitano: 'spogliatoio', giocatore: 'spogliatoio',
+  fisio: 'medica', giocatore: 'spogliatoio',
 }
 export const NOME_SPAZIO: Record<AreaId, string> = { dirigenza: 'Spazio dirigenza', tecnica: 'Spazio staff', medica: 'Spazio medico', spogliatoio: 'Spogliatoio' }
 

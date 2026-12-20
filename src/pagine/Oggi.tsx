@@ -164,5 +164,5 @@ function OggiDirettore() {
 
 const CORPO: Record<RuoloId, () => ReactNode> = {
   ds: OggiDirettore, tm: OggiTeamManager, allenatore: OggiAllenatore, vice: OggiAllenatore, 'all-portieri': OggiPortieri,
-  preparatore: OggiPreparatore, analyst: OggiAnalyst, fisio: OggiFisio, capitano: OggiGiocatore, giocatore: OggiGiocatore,
+  preparatore: OggiPreparatore, analyst: OggiAnalyst, fisio: OggiFisio, giocatore: OggiGiocatore,
 }

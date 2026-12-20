@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-export const RUOLI = ['Direttore sportivo', 'Team manager', 'Allenatore', 'Allenatore in seconda', 'Allenatore dei portieri', 'Preparatore atletico', 'Match analyst', 'Fisioterapista', 'Capitano', 'Giocatore']
+export const RUOLI = ['Direttore sportivo', 'Team manager', 'Allenatore', 'Allenatore in seconda', 'Allenatore dei portieri', 'Preparatore atletico', 'Match analyst', 'Fisioterapista', 'Giocatore']
 export const LARGHEZZE = [360, 768, 1440]
 
 export async function entra(page: Page, ruolo: string) {
