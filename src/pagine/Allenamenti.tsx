@@ -1,10 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { annullaSeduta, finita, partecipa, puoGestireSeduta, salvaSeduta } from '../dominio/allenamenti'
+import { annullaSeduta, finita, partecipa, puoGestireSedute, salvaSeduta } from '../dominio/allenamenti'
 import { dopoGiorni, giornoSettimana } from '../dominio/orologio'
 import type { Seduta } from '../dominio/tipi'
 import { useApp, useVista } from '../stato/AppProvider'
-import { Campo, Errore } from '../ui/Campi'
+import { Campo, Errore, Scelte } from '../ui/Campi'
 import { Questionario } from '../ui/Fastidio'
 import { Finestra } from '../ui/Finestra'
 import { dataBreve, dataLunga, maiuscola, numero, oraBreve, quando } from '../ui/formato'
@@ -13,7 +13,6 @@ import { useMessaggio } from '../ui/Messaggio'
 import { nomeIntero } from '../ui/persone'
 
 const lunedi = (iso: string) => dopoGiorni(iso, -((giornoSettimana(iso) + 6) % 7))
-const CREANO = ['allenatore', 'vice', 'preparatore', 'all-portieri', 'tm']
 const CHI = (x: Seduta) => x.partecipanti === 'squadra' ? 'Tutta la squadra' : x.partecipanti === 'portieri' ? 'Portieri' : `${x.partecipanti.length} giocatori`
 
 export function Allenamenti() {
@@ -25,7 +24,7 @@ export function Allenamenti() {
     <>
       <div className="testa-pagina">
         <h1>Allenamenti</h1>
-        {CREANO.includes(v.io.ruolo) && <Link to="/allenamenti/nuova" className="bottone"><Plus size={20} aria-hidden />{v.io.ruolo === 'tm' ? 'Nuovo impegno' : 'Nuova seduta'}</Link>}
+        {puoGestireSedute(v.io) && <Link to="/allenamenti/nuova" className="bottone"><Plus size={20} aria-hidden />Aggiungi</Link>}
       </div>
       <section className="carta">
         <div className="azioni" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
@@ -70,7 +69,7 @@ export function DettaglioSeduta() {
   if (!x) return <><Indietro /><p className="carta">Questa seduta non c’è, o non riguarda te.</p></>
   if (modifica) return <ModuloSeduta iniziale={x} onFatto={() => setModifica(false)} />
 
-  const gestisco = puoGestireSeduta(v.io, x) && !x.annullata && !finita(x, v.ora)
+  const gestisco = puoGestireSedute(v.io) && !x.annullata && !finita(x, v.ora)
   const giocatore = v.io.area === 'spogliatoio', mia = giocatore ? v.questionari.find(q => q.sedutaId === x.id) : undefined
   const annulla = () => {
     const esito = esegui(s => annullaSeduta(s, v.io.id, x.id))
@@ -134,19 +133,24 @@ function Risposte({ x }: { x: Seduta }) {
 
 export function NuovaSeduta() {
   const v = useVista()
-  if (!CREANO.includes(v.io.ruolo)) return <><Indietro /><p className="carta">Il tuo ruolo non può creare sedute.</p></>
+  if (!puoGestireSedute(v.io)) return <><Indietro /><p className="carta">{SOLO_LORO}</p></>
   return <ModuloSeduta />
 }
 
-const TIPI = { allenamento: 'Allenamento', partita: 'Partita', impegno: 'Altro impegno' }
+const SOLO_LORO = 'Allenamenti, partite ed eventi li fissano il team manager, l’allenatore e l’allenatore in seconda.'
+const TIPI = [['allenamento', 'Allenamento'], ['partita', 'Partita'], ['impegno', 'Evento extra campo']] as const
+/** Valori di partenza che cambiano con il tipo. */
+const PROPOSTE: Record<Seduta['tipo'], Pick<Bozza, 'ora' | 'durataMin' | 'luogo'>> = {
+  allenamento: { ora: '10:00', durataMin: 90, luogo: 'Campo principale' }, partita: { ora: '14:30', durataMin: 90, luogo: 'Stadio comunale' }, impegno: { ora: '15:00', durataMin: 60, luogo: '' },
+}
+const ESEMPIO: Record<Seduta['tipo'], string> = { allenamento: 'Per esempio: Tattica di reparto', partita: 'Per esempio: In casa con Real Borgo', impegno: 'Per esempio: Visita alla scuola' }
 interface Bozza { tipo: Seduta['tipo']; titolo: string; data: string; ora: string; durataMin: number; luogo: string; programma: string; partecipanti: Seduta['partecipanti'] }
 
 function ModuloSeduta({ iniziale, onFatto }: { iniziale?: Seduta; onFatto?: () => void }) {
-  const v = useVista(), { esegui } = useApp(), avvisa = useMessaggio(), vai = useNavigate(), ruolo = v.io.ruolo, salvata = useRef(false)
-  const tipi: Seduta['tipo'][] = ruolo === 'tm' ? ['impegno'] : ruolo === 'all-portieri' ? ['allenamento'] : ['allenamento', 'partita', 'impegno']
+  const v = useVista(), { esegui } = useApp(), avvisa = useMessaggio(), vai = useNavigate(), salvata = useRef(false)
   const [d, setD] = useState<Bozza>(() => iniziale
     ? { ...iniziale, data: iniziale.inizio.slice(0, 10), ora: oraBreve(iniziale.inizio) }
-    : { tipo: tipi[0], titolo: '', data: dopoGiorni(v.ora, 1), ora: '10:00', durataMin: ruolo === 'tm' ? 60 : 90, luogo: 'Campo principale', programma: '', partecipanti: ruolo === 'all-portieri' ? 'portieri' : 'squadra' })
+    : { tipo: 'allenamento', titolo: '', data: dopoGiorni(v.ora, 1), ...PROPOSTE.allenamento, programma: '', partecipanti: 'squadra' })
   const [errore, setErrore] = useState<string>()
   const metti = (x: Partial<Bozza>) => setD({ ...d, ...x })
 
@@ -169,10 +173,10 @@ function ModuloSeduta({ iniziale, onFatto }: { iniziale?: Seduta; onFatto?: () =
   return (
     <>
       <Indietro />
-      <h1>{iniziale ? 'Modifica' : ruolo === 'tm' ? 'Nuovo impegno' : 'Nuova seduta'}</h1>
+      <h1>{iniziale ? 'Modifica' : 'Nuovo appuntamento'}</h1>
       <form className="carta modulo" onSubmit={salva} noValidate>
-        {tipi.length > 1 && <Campo etichetta="Tipo"><select value={d.tipo} onChange={e => metti({ tipo: e.target.value as Seduta['tipo'] })}>{tipi.map(t => <option key={t} value={t}>{TIPI[t]}</option>)}</select></Campo>}
-        <Campo etichetta="Titolo"><input value={d.titolo} maxLength={120} onChange={e => metti({ titolo: e.target.value })} /></Campo>
+        {!iniziale && <Scelte legenda="Che cosa vuoi aggiungere?" valore={d.tipo} opzioni={TIPI} onScegli={tipo => metti({ tipo, ...PROPOSTE[tipo] })} />}
+        <Campo etichetta="Titolo" aiuto={ESEMPIO[d.tipo]}><input value={d.titolo} maxLength={120} onChange={e => metti({ titolo: e.target.value })} /></Campo>
         <div className="due">
           <Campo etichetta="Data"><input type="date" value={d.data} onChange={e => metti({ data: e.target.value })} /></Campo>
           <Campo etichetta="Ora"><input type="time" value={d.ora} onChange={e => metti({ ora: e.target.value })} /></Campo>
@@ -180,7 +184,7 @@ function ModuloSeduta({ iniziale, onFatto }: { iniziale?: Seduta; onFatto?: () =
         </div>
         <div className="due">
           <Campo etichetta="Luogo"><input value={d.luogo} maxLength={120} onChange={e => metti({ luogo: e.target.value })} /></Campo>
-          {ruolo !== 'all-portieri' && typeof d.partecipanti === 'string' && (
+          {typeof d.partecipanti === 'string' && (
             <Campo etichetta="Chi partecipa"><select value={d.partecipanti} onChange={e => metti({ partecipanti: e.target.value as 'squadra' | 'portieri' })}><option value="squadra">Tutta la squadra</option><option value="portieri">Portieri</option></select></Campo>
           )}
         </div>

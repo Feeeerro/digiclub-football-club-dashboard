@@ -1,5 +1,5 @@
 import { statoIniziale } from '../dati/iniziale'
-import { annullaSeduta, compilaQuestionario, puoGestireSeduta, questionarioDaFare, salvaSeduta } from './allenamenti'
+import { annullaSeduta, compilaQuestionario, puoGestireSedute, questionarioDaFare, salvaSeduta } from './allenamenti'
 import { ErrorePermesso } from './permessi'
 import type { StatoApp } from './tipi'
 import { vistaPer } from './vista'
@@ -9,23 +9,21 @@ const nuova = { tipo: 'allenamento', titolo: 'Scarico', inizio: '2026-12-21T10:0
 const OGGI = 'seduta-2026-12-17'
 const nuove = (dopo: StatoApp) => dopo.notifiche.filter(n => !s.notifiche.some(v => v.id === n.id))
 
-test.each(['galli', 'testa', 'serra'])('%s crea sedute per la squadra e tutti i giocatori sono avvisati', chi => {
-  const d = salvaSeduta(s, chi, nuova)
-  expect(d.sedute).toHaveLength(s.sedute.length + 1)
-  expect(nuove(d)).toHaveLength(24)
+describe.each(['galli', 'testa', 'riva'])('%s', chi => {
+  test.each(['allenamento', 'partita', 'impegno'] as const)('fissa, sposta e annulla: %s', tipo => {
+    const d = salvaSeduta(s, chi, { ...nuova, tipo }), x = d.sedute.find(y => y.titolo === 'Scarico')!
+    expect(nuove(d)).toHaveLength(24)
+    expect(salvaSeduta(d, chi, { ...x, inizio: '2026-12-22T11:00' }).sedute.find(y => y.id === x.id)!.inizio).toBe('2026-12-22T11:00')
+    expect(annullaSeduta(d, chi, x.id).sedute.find(y => y.id === x.id)!.annullata).toBe(true)
+  })
 })
-test('l’allenatore dei portieri gestisce solo sedute dei portieri', () => {
-  expect(nuove(salvaSeduta(s, 'poli', { ...nuova, partecipanti: 'portieri' })).map(n => n.perId).sort()).toEqual(['bassi', 'carli', 'orlandi'])
-  expect(() => salvaSeduta(s, 'poli', nuova)).toThrow(ErrorePermesso)
-  expect(() => annullaSeduta(s, 'poli', 'seduta-2026-12-18')).toThrow(ErrorePermesso)
+test.each(['serra', 'poli', 'motta', 'longo', 'marchetti', 'leone', 'sartori'])('%s non fissa né annulla nulla', chi => {
+  expect(puoGestireSedute(s.persone.find(p => p.id === chi)!)).toBe(false)
+  for (const tipo of ['allenamento', 'partita', 'impegno'] as const) expect(() => salvaSeduta(s, chi, { ...nuova, tipo, partecipanti: 'portieri' })).toThrow(ErrorePermesso)
+  expect(() => annullaSeduta(s, chi, 'portieri-2026-12-18')).toThrow(ErrorePermesso)
 })
-test('il team manager gestisce solo gli impegni; gli altri ruoli niente', () => {
-  expect(salvaSeduta(s, 'riva', { ...nuova, tipo: 'impegno' }).sedute.some(x => x.titolo === 'Scarico')).toBe(true)
-  for (const chi of ['riva', 'motta', 'longo', 'marchetti', 'leone', 'sartori']) expect(() => salvaSeduta(s, chi, nuova)).toThrow(ErrorePermesso)
-  expect(puoGestireSeduta(s.persone.find(p => p.id === 'riva')!, { tipo: 'allenamento', partecipanti: 'squadra' })).toBe(false)
-})
-test('modificare un allenamento altrui per trasformarlo in impegno non è permesso al team manager', () => {
-  expect(() => salvaSeduta(s, 'riva', { ...nuova, id: 'seduta-2026-12-18', tipo: 'impegno' })).toThrow(ErrorePermesso)
+test('una seduta dei soli portieri avvisa solo loro', () => {
+  expect(nuove(salvaSeduta(s, 'riva', { ...nuova, partecipanti: 'portieri' })).map(n => n.perId).sort()).toEqual(['bassi', 'carli', 'orlandi'])
 })
 test('modifica e annullamento avvisano i partecipanti', () => {
   const d = salvaSeduta(s, 'galli', { ...nuova, id: 'seduta-2026-12-18', titolo: 'Tattica' })

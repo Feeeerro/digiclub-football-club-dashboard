@@ -12,14 +12,14 @@ test('la settimana corrente mostra gli impegni del giocatore e si può sfogliare
   expect(contenuto().getByText('Settimana dal 21 dic al 27 dic')).toBeVisible()
   expect(contenuto().getByText('Nessun impegno in questa settimana.')).toBeVisible()
 })
-test.each([['galli', 'Nuova seduta'], ['poli', 'Nuova seduta'], ['riva', 'Nuovo impegno']])('%s vede "%s"', (chi, testo) => {
+test.each(['galli', 'testa', 'riva'])('%s può aggiungere un appuntamento', chi => {
   apriPagina('/allenamenti', chi)
-  expect(contenuto().getByRole('link', { name: testo })).toBeVisible()
+  expect(contenuto().getByRole('link', { name: 'Aggiungi' })).toBeVisible()
 })
-test.each(['sartori', 'leone', 'longo', 'marchetti', 'motta'])('%s non può creare sedute, neppure dall’indirizzo', chi => {
+test.each(['sartori', 'serra', 'poli', 'longo', 'marchetti', 'motta'])('%s non può creare sedute, neppure dall’indirizzo', chi => {
   apriPagina('/allenamenti/nuova', chi)
   expect(contenuto().queryByRole('button', { name: 'Salva' })).toBeNull()
-  expect(contenuto().getByText('Il tuo ruolo non può creare sedute.')).toBeVisible()
+  expect(contenuto().getByText('Allenamenti, partite ed eventi li fissano il team manager, l’allenatore e l’allenatore in seconda.')).toBeVisible()
 })
 test('l’allenatore crea una seduta e la ritrova nella settimana', async () => {
   const { utente, stato } = apriPagina('/allenamenti/nuova', 'galli')
@@ -77,4 +77,14 @@ test('lo staff vede la fatica media e chi non ha risposto', () => {
   apriPagina('/allenamenti/seduta-2026-12-17', 'serra')
   expect(contenuto().getByText(/Fatica media/)).toBeVisible()
   expect(contenuto().getByText(/Devono ancora rispondere: Matteo Leone, Luca Sartori/)).toBeVisible()
+})
+test('il team manager aggiunge una partita o un evento extra campo scegliendo il tipo', async () => {
+  const { utente, stato } = apriPagina('/allenamenti/nuova', 'riva')
+  await utente.click(contenuto().getByRole('radio', { name: 'Partita' }))
+  expect(contenuto().getByLabelText('Luogo')).toHaveValue('Stadio comunale')
+  await utente.click(contenuto().getByRole('radio', { name: 'Evento extra campo' }))
+  await utente.type(contenuto().getByLabelText('Titolo'), 'Visita alla scuola')
+  await utente.type(contenuto().getByLabelText('Luogo'), 'Scuola media')
+  await utente.click(contenuto().getByRole('button', { name: 'Salva' }))
+  expect(stato().sedute.find(x => x.titolo === 'Visita alla scuola')).toMatchObject({ tipo: 'impegno', luogo: 'Scuola media', durataMin: 60 })
 })

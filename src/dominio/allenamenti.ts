@@ -10,18 +10,12 @@ export const partecipa = (p: Persona, x: Pick<Seduta, 'partecipanti'>): boolean 
 const partecipanti = (s: StatoApp, x: Seduta) => s.persone.filter(p => partecipa(p, x)).map(p => p.id)
 export const finita = (x: Seduta, ora: string) => dopoMinuti(x.inizio, x.durataMin) <= ora
 
-export function puoGestireSeduta(p: Persona, x: Pick<Seduta, 'tipo' | 'partecipanti'>): boolean {
-  switch (p.ruolo) {
-    case 'allenatore': case 'vice': case 'preparatore': return true
-    case 'all-portieri': return x.tipo === 'allenamento' && x.partecipanti === 'portieri'
-    case 'tm': return x.tipo === 'impegno'
-    default: return false
-  }
-}
+/** Allenamenti, partite ed eventi li fissano solo loro. Il programma di un allenamento segue altre regole. */
+export const puoGestireSedute = (p: Persona): boolean => ['allenatore', 'vice', 'tm'].includes(p.ruolo)
 
 export function salvaSeduta(s: StatoApp, daId: string, x: Omit<Seduta, 'id'> & { id?: string }): StatoApp {
-  const io = persona(s, daId), prima = s.sedute.find(y => y.id === x.id)
-  if (!puoGestireSeduta(io, x) || (prima && !puoGestireSeduta(io, prima))) throw new ErrorePermesso()
+  const prima = s.sedute.find(y => y.id === x.id)
+  if (!puoGestireSedute(persona(s, daId))) throw new ErrorePermesso()
   const titolo = x.titolo.trim()
   if (!titolo || !DATA_E_ORA.test(x.inizio) || !(x.durataMin > 0)) throw new Error('Completa titolo, data, ora e durata')
   if (x.inizio !== prima?.inizio && x.inizio <= s.ora) throw new Error('Scegli un orario futuro')
@@ -33,7 +27,7 @@ export function salvaSeduta(s: StatoApp, daId: string, x: Omit<Seduta, 'id'> & {
 
 export function annullaSeduta(s: StatoApp, daId: string, sedutaId: string): StatoApp {
   const x = s.sedute.find(y => y.id === sedutaId)
-  if (!x || !puoGestireSeduta(persona(s, daId), x)) throw new ErrorePermesso()
+  if (!x || !puoGestireSedute(persona(s, daId))) throw new ErrorePermesso()
   if (x.annullata) return s
   return notifica({ ...s, sedute: s.sedute.map(y => y.id === sedutaId ? { ...y, annullata: true } : y) }, partecipanti(s, x), `Annullato: ${x.titolo}`, `/allenamenti/${sedutaId}`)
 }
