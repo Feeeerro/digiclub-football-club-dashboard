@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { avanzamento, CATALOGO, esercizio, salvaScheda, segnaEsercizio, type Esercizio, type Zona } from '../dominio/schede'
 import type { Reparto, Scheda, VoceScheda } from '../dominio/tipi'
-import { Figura } from '../figure/Figura'
 import { useApp, useVista } from '../stato/AppProvider'
 import { Campo, Errore } from '../ui/Campi'
 import { maiuscola, NOME_REPARTO } from '../ui/formato'
@@ -95,7 +94,6 @@ function Esecuzione({ x }: { x: Scheda }) {
       <h1 ref={titolo} tabIndex={-1}>{e.nome}</h1>
       <div className="colonne pari">
         <div className="pila">
-          {e.immagine ? <figure className="figura"><img src={e.immagine.file} alt={e.nome} /><figcaption className="muto">{e.immagine.attribuzione}</figcaption></figure> : <Figura key={e.id} esercizioId={e.id} nome={e.nome} />}
           <DettagliEsercizio e={e} voce={voce} />
         </div>
         <div className="pila">

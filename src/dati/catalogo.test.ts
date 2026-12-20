@@ -22,6 +22,11 @@ test('nessun errore di traduzione noto e nessun riferimento alle immagini di ter
   expect(testo).not.toMatch(/trappole|tozza|affondamento|ispicchi|sbarra da slitta|macchina da slitta|\bcore\b|ripetizioni desiderat/i)
   expect(testo).not.toMatch(/gymvisual|\.gif|\.jpg|media_id/i)
 })
+test('i nomi sono quelli originali in inglese', () => {
+  const nome = (id: string) => CATALOGO.find(e => e.id === id)!.nome
+  expect([nome('squat-bilanciere'), nome('affondi-camminata'), nome('ponte-glutei')]).toEqual(['Barbell full squat', 'Walking lunge', 'Low glute bridge on floor'])
+  expect(CATALOGO.map(e => e.nome).join()).not.toMatch(/[à-ú]|\b(con|alla|della|sulle|dei|per)\b/)
+})
 test('le schede iniziali usano solo esercizi del catalogo', () => {
   const ids = new Set(CATALOGO.map(e => e.id))
   expect(statoIniziale().schede.flatMap(x => x.voci.map(y => y.esercizioId)).filter(id => !ids.has(id))).toEqual([])

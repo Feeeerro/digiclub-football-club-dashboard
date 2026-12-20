@@ -6,8 +6,6 @@ import type { Scheda, StatoApp } from './tipi'
 export type Zona = 'gambe' | 'glutei' | 'addome' | 'parte alta' | 'salti' | 'mobilità'
 export interface Esercizio {
   id: string; idOrigine: string; nome: string; zona: Zona; attrezzatura: string[]; muscoli: string[]; passaggi: string[]; accorgimenti: string[]
-  /** Solo per immagini di cui si possiede una licenza: prende il posto della figura disegnata. */
-  immagine?: { file: string; attribuzione: string }
 }
 
 export const CATALOGO = dati as Esercizio[]

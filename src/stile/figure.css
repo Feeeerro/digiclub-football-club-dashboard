@@ -1,9 +1,0 @@
-.figura { background: var(--card); border-radius: var(--raggio); padding: 10px 16px 16px; display: grid; justify-items: center; gap: 8px; }
-.figura > svg { width: 100%; max-width: 340px; }
-.atleta polyline, .scena-f path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.scena-f path { stroke: #8f99a8; stroke-width: 3; }
-.atleta .pelle { stroke: #5b6b84; } .atleta .testa-f { fill: #5b6b84; } .atleta .lontana { stroke: #97a3b6; }
-.atleta .scarpa, .atleta .calzone { stroke: #131a2a; } .atleta .calzone2 { stroke: #39435a; }
-.atleta .maglietta { stroke: var(--club); }
-.atleta .attrezzo { fill: var(--evidenza); } .atleta .perno { fill: #131a2a; }
-.atleta.ombra polyline { stroke: #d5dbe5; } .atleta.ombra circle, .atleta.ombra rect { fill: #d5dbe5; }

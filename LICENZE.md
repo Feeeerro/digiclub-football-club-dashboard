@@ -2,7 +2,7 @@
 
 ## Exercises Dataset (testi degli esercizi)
 
-Fonte: https://github.com/hasaneyldrm/exercises-dataset. Testi selezionati, tradotti e riscritti. Le immagini e le animazioni, proprietà di Gym visual, non sono incluse.
+Fonte: https://github.com/hasaneyldrm/exercises-dataset. Nomi originali in inglese; gli altri testi sono stati selezionati, tradotti e riscritti. Le immagini e le animazioni, proprietà di Gym visual, non sono incluse.
 
 ```
 MIT License

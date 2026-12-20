@@ -4,7 +4,7 @@ export function Crediti() {
       <h1>Crediti</h1>
       <section className="carta">
         <h2>Esercizi</h2>
-        <p>I testi degli esercizi sono tratti e rielaborati da <b>Exercises Dataset</b> (github.com/hasaneyldrm/exercises-dataset), Copyright (c) 2026 Hasan Emir Yıldırım, licenza MIT.</p>
+        <p>I testi degli esercizi sono tratti e rielaborati da <b>Exercises Dataset</b> (github.com/hasaneyldrm/exercises-dataset), Copyright (c) 2026 Hasan Emir Yıldırım, licenza MIT. I nomi sono quelli originali in inglese, gli altri testi sono stati tradotti e riscritti.</p>
         <p>Le immagini del dataset appartengono a Gym visual e non sono usate qui.</p>
         <p>Gli accorgimenti sono dimostrativi: prima di usarli con giocatori veri li deve controllare un preparatore atletico.</p>
       </section>
