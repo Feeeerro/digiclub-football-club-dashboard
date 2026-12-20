@@ -126,3 +126,9 @@ th { font-size: 14px; color: var(--mute); font-weight: 600; }
 .tinta.altra { position: relative; width: auto; border-radius: 22px; padding: 0 14px; display: grid; place-items: center; font-weight: 600; }
 .tinta.altra:has(:focus-visible) { outline: 3px solid #2f6bff; outline-offset: 2px; }
 .tinta.altra input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ora { font-variant-numeric: tabular-nums; }
+.testa-blocco { display: grid; grid-template-columns: auto minmax(0, 1fr) repeat(3, 44px); align-items: center; gap: 0 4px; }
+.testa-blocco > .ora { padding-right: 8px; }
+.testa-blocco .muto { display: block; font-size: 14px; }
+.testa-blocco .icona:disabled { opacity: .3; cursor: default; }
+.minuti-nota { display: grid; gap: 10px; grid-template-columns: 84px minmax(0, 1fr); }

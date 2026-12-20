@@ -1,8 +1,10 @@
 // Import diretti: caricare l'intera libreria rallenta avvio e test di oltre dieci secondi.
 export type { Icon } from '@phosphor-icons/react/dist/lib/types'
 export { ArrowCounterClockwiseIcon as ArrowCounterClockwise } from '@phosphor-icons/react/dist/csr/ArrowCounterClockwise'
+export { ArrowDownIcon as ArrowDown } from '@phosphor-icons/react/dist/csr/ArrowDown'
 export { ArrowLeftIcon as ArrowLeft } from '@phosphor-icons/react/dist/csr/ArrowLeft'
 export { ArrowRightIcon as ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight'
+export { ArrowUpIcon as ArrowUp } from '@phosphor-icons/react/dist/csr/ArrowUp'
 export { BarbellIcon as Barbell } from '@phosphor-icons/react/dist/csr/Barbell'
 export { BellIcon as Bell } from '@phosphor-icons/react/dist/csr/Bell'
 export { CalendarDotsIcon as CalendarDots } from '@phosphor-icons/react/dist/csr/CalendarDots'

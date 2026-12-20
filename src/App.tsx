@@ -9,6 +9,7 @@ import { DettaglioComunicazione, ElencoComunicazioni, NuovaComunicazione } from 
 import { Convocazioni } from './pagine/Convocazioni'
 import { Crediti } from './pagine/Crediti'
 import { DatiCarico, DatiGps, DatiTest } from './pagine/Dati'
+import { PaginaProgramma } from './pagine/Programma'
 import { Inizio } from './pagine/Inizio'
 import { Oggi } from './pagine/Oggi'
 import { Spazio } from './pagine/Spazio'
@@ -46,6 +47,8 @@ export function Pagine() {
         <Route path="/allenamenti" element={<Allenamenti />} />
         <Route path="/allenamenti/nuova" element={<NuovaSeduta />} />
         <Route path="/allenamenti/:id" element={<DettaglioSeduta />} />
+        <Route path="/allenamenti/:id/programma" element={<PaginaProgramma parte="squadra" />} />
+        <Route path="/allenamenti/:id/programma-portieri" element={<PaginaProgramma parte="portieri" />} />
         <Route path="/area-medica" element={<AreaMedica />} />
         {vista.io.ruolo === 'fisio' && <>
           <Route path="/area-medica/visite" element={<Visite />} />

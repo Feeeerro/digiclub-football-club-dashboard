@@ -11,6 +11,7 @@ import { dataBreve, dataLunga, maiuscola, numero, oraBreve, quando } from '../ui
 import { ArrowLeft, ArrowRight, PencilSimple, Plus } from '../ui/icone'
 import { useMessaggio } from '../ui/Messaggio'
 import { nomeIntero } from '../ui/persone'
+import { Programmi } from './Programma'
 
 const lunedi = (iso: string) => dopoGiorni(iso, -((giornoSettimana(iso) + 6) % 7))
 const CHI = (x: Seduta) => x.partecipanti === 'squadra' ? 'Tutta la squadra' : x.partecipanti === 'portieri' ? 'Portieri' : `${x.partecipanti.length} giocatori`
@@ -91,6 +92,7 @@ export function DettaglioSeduta() {
           </div>
         )}
       </article>
+      <Programmi x={x} />
       {v.questionarioDaFare?.id === x.id && <Questionario seduta={x} />}
       {mia && <p className="carta">La tua fatica: {mia.fatica} su 10</p>}
       {!giocatore && x.tipo !== 'impegno' && finita(x, v.ora) && !x.annullata && <Risposte x={x} />}
