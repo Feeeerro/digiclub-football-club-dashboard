@@ -70,13 +70,18 @@ function ModuloProgramma({ x, parte }: { x: Seduta; parte: Parte }) {
   const v = useVista(), { esegui } = useApp(), avvisa = useMessaggio(), vai = useNavigate(), contatore = useRef(0)
   const nomi = attivitaDi(parte)
   const [voci, setVoci] = useState<Voce[]>(() => programmaDi(x, parte).map(b => ({ ...b, chiave: contatore.current++ })))
-  const [errore, setErrore] = useState<string>(), [spostato, setSpostato] = useState('')
+  const [errore, setErrore] = useState<string>(), [spostato, setSpostato] = useState(''), [aggiunto, setAggiunto] = useState('')
   const cambia = (chiave: number, d: Partial<Voce>) => setVoci(voci.map(y => y.chiave === chiave ? { ...y, ...d } : y))
   const sposta = (i: number, di: -1 | 1) => {
     const n = [...voci]; [n[i], n[i + di]] = [n[i + di], n[i]]
     setVoci(n); setSpostato(`${nomi[voci[i].attivita]} ora è al posto ${i + di + 1} di ${voci.length}`)
   }
   const ore = orari(x.inizio, voci), totale = minuti(voci)
+  // Sul telefono il programma è fuori dallo schermo mentre si sceglie: serve una conferma qui vicino.
+  const aggiungi = (attivita: string) => {
+    const nuove = [...voci, { chiave: contatore.current++, attivita, durataMin: 15, nota: '', squadre: [], autoreId: v.io.id }]
+    setVoci(nuove); setAggiunto(`${nomi[attivita]} è in fondo al programma, alle ${orari(x.inizio, nuove).at(-1)}.`)
+  }
 
   const salva = (e: FormEvent) => {
     e.preventDefault()
@@ -120,8 +125,9 @@ function ModuloProgramma({ x, parte }: { x: Seduta; parte: Parte }) {
         <section className="carta">
           <h2>Scegli le esercitazioni</h2>
           <div className="azioni">{Object.entries(nomi).map(([id, nome]) => (
-            <button key={id} type="button" className="bottone secondo" aria-label={`Aggiungi ${nome}`} onClick={() => setVoci([...voci, { chiave: contatore.current++, attivita: id, durataMin: 15, nota: '', squadre: [], autoreId: v.io.id }])}><Plus size={18} aria-hidden />{nome}</button>
+            <button key={id} type="button" className="bottone secondo" aria-label={`Aggiungi ${nome}`} onClick={() => aggiungi(id)}><Plus size={18} aria-hidden />{nome}</button>
           ))}</div>
+          <p role="status">{aggiunto}</p>
         </section>
       </form>
     </>

@@ -129,6 +129,10 @@ th { font-size: 14px; color: var(--mute); font-weight: 600; }
 .ora { font-variant-numeric: tabular-nums; }
 .testa-blocco { display: grid; grid-template-columns: auto minmax(0, 1fr) repeat(3, 44px); align-items: center; gap: 0 4px; }
 .testa-blocco > .ora { padding-right: 8px; }
+@media (max-width: 599px) {
+  .testa-blocco { grid-template-columns: minmax(0, 1fr) repeat(3, 44px); }
+  .testa-blocco > .ora { grid-column: 1 / -1; }
+}
 .testa-blocco .muto { display: block; font-size: 14px; }
 .testa-blocco .icona:disabled { opacity: .3; cursor: default; }
 .minuti-nota { display: grid; gap: 10px; grid-template-columns: 84px minmax(0, 1fr); }
@@ -137,9 +141,9 @@ th { font-size: 14px; color: var(--mute); font-weight: 600; }
 .assegna { display: grid; grid-template-columns: minmax(0, 1fr) 130px; gap: 10px; align-items: center; min-height: 44px; }
 .assegna select { min-height: 44px; border: 1px solid var(--mute); border-radius: var(--raggio-s); background: #fff; padding: 8px 10px; font-size: 16px; }
 .pila-stretta { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
-.riga-settimana { background: var(--bg); border-radius: var(--raggio-s); padding: 12px; gap: 10px; grid-template-columns: 1fr 1fr; align-items: end; }
+.riga-settimana { background: var(--bg); border-radius: var(--raggio-s); padding: 12px; gap: 10px; grid-template-columns: 1fr 1fr; align-items: start; }
 .riga-settimana > .campo:nth-of-type(1), .riga-settimana > .campo:nth-of-type(4) { grid-column: 1 / -1; }
-.riga-settimana .icona { justify-self: end; }
+.riga-settimana .icona { justify-self: end; align-self: end; }
 .icona:disabled { opacity: .3; cursor: default; }
 @media (min-width: 1100px) {
   .riga-settimana { grid-template-columns: minmax(0, 2fr) 110px 90px minmax(0, 1.4fr) 130px 44px; }
@@ -147,3 +151,4 @@ th { font-size: 14px; color: var(--mute); font-weight: 600; }
 }
 .compila input { width: 92px; min-height: 44px; border: 1px solid var(--mute); border-radius: var(--raggio-s); background: #fff; padding: 8px 10px; font-size: 16px; text-align: right; }
 .compila td { padding: 5px 6px; }
+.compila td:first-child { padding-left: 0; }
