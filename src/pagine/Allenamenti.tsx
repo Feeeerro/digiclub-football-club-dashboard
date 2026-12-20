@@ -8,7 +8,7 @@ import { Campo, Errore, Scelte } from '../ui/Campi'
 import { Questionario } from '../ui/Fastidio'
 import { Finestra } from '../ui/Finestra'
 import { dataBreve, dataLunga, maiuscola, numero, oraBreve, quando } from '../ui/formato'
-import { ArrowLeft, ArrowRight, CalendarDots, PencilSimple, Plus } from '../ui/icone'
+import { ArrowLeft, ArrowRight, CalendarDots, ChartBar, PencilSimple, Plus } from '../ui/icone'
 import { useMessaggio } from '../ui/Messaggio'
 import { nomeIntero } from '../ui/persone'
 import { Programmi } from './Programma'
@@ -97,6 +97,9 @@ export function DettaglioSeduta() {
       {v.questionarioDaFare?.id === x.id && <Questionario seduta={x} />}
       {mia && <p className="carta">La tua fatica: {mia.fatica} su 10</p>}
       {!giocatore && x.tipo !== 'impegno' && finita(x, v.ora) && !x.annullata && <Risposte x={x} />}
+      {v.io.ruolo === 'preparatore' && x.tipo !== 'impegno' && finita(x, v.ora) && !x.annullata && (
+        <div className="azioni"><Link to={`/dati/gps/inserisci?seduta=${x.id}`} className="bottone secondo"><ChartBar size={20} aria-hidden />{v.gps.some(g => g.sedutaId === x.id) ? 'Correggi' : 'Inserisci'} i dati GPS</Link></div>
+      )}
       <Finestra aperta={chiedi} onChiudi={() => setChiedi(false)} titolo="Annulla seduta">
         <div className="modulo">
           <h2>Annullare “{x.titolo}”?</h2>

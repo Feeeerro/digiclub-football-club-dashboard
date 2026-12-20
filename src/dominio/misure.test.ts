@@ -1,6 +1,6 @@
 import { statoIniziale } from '../dati/iniziale'
 import { compilaQuestionario } from './allenamenti'
-import { aggiungiTest, carico, caricoSettimana, confrontoTest, faticaMedia, perReparto, presenze, ultimeSedute } from './misure'
+import { aggiungiTest, carico, caricoSettimana, confrontoTest, faticaMedia, perReparto, presenze, salvaGps, sedutePerGps, ultimeSedute } from './misure'
 import { ErrorePermesso } from './permessi'
 import type { StatoApp } from './tipi'
 import { vistaPer } from './vista'
@@ -54,4 +54,33 @@ test('il carico della settimana somma gli ultimi sette giorni', () => {
   const v = vistaPer(s, 'serra'), attesi = carico(v, 'neri').filter(x => x.data >= '2026-12-11').reduce((t, x) => t + x.valore, 0)
   expect(attesi).toBeGreaterThan(0)
   expect(caricoSettimana(v, 'neri')).toBe(attesi)
+})
+describe('GPS di una seduta svolta', () => {
+  const SENZA = 'seduta-2026-12-16', riga = { giocatoreId: 'neri', distanzaKm: 8.6, altaVelocitaM: 640, scatti: 22, velocitaMax: 30.4 }
+  test('si parte da una seduta di squadra ancora senza dati, e le presenze la contano lo stesso', () => {
+    expect(sedutePerGps(vistaPer(s, 'serra')).filter(x => !s.gps.some(g => g.sedutaId === x.id)).map(x => x.id)).toEqual([SENZA, 'portieri-2026-12-16'])
+    const v = vistaPer(s, 'serra')
+    expect(presenze(v, 'neri').presenti).toBe(presenze({ ...v, questionari: [] }, 'neri').presenti + 1)
+  })
+  test('il preparatore li aggiunge e può correggerli', () => {
+    const d = salvaGps(s, 'serra', SENZA, [riga, { ...riga, giocatoreId: 'costa' }])
+    expect(d.gps.filter(g => g.sedutaId === SENZA)).toEqual([{ ...riga, sedutaId: SENZA, data: '2026-12-16' }, { ...riga, giocatoreId: 'costa', sedutaId: SENZA, data: '2026-12-16' }])
+    const e = salvaGps(d, 'serra', SENZA, [{ ...riga, scatti: 25 }])
+    expect(e.gps.filter(g => g.sedutaId === SENZA)).toMatchObject([{ giocatoreId: 'neri', scatti: 25 }])
+    expect(e.gps.map(g => g.data)).toEqual(e.gps.map(g => g.data).sort())
+  })
+  test('vale anche per una partita giocata', () => {
+    expect(salvaGps(s, 'serra', 'seduta-2026-12-13', [riga]).gps.filter(g => g.sedutaId === 'seduta-2026-12-13')).toHaveLength(1)
+  })
+  test('gli altri ruoli no; sedute future, eventi e annullate nemmeno', () => {
+    for (const chi of ['galli', 'riva', 'longo', 'neri']) expect(() => salvaGps(s, chi, SENZA, [riga])).toThrow(ErrorePermesso)
+    for (const id of ['seduta-2026-12-18', 'riunione-2026-12-19', 'boh']) expect(() => salvaGps(s, 'serra', id, [riga])).toThrow('Scegli un allenamento o una partita già svolti')
+  })
+  test.each([{ distanzaKm: 0 }, { distanzaKm: NaN }, { distanzaKm: 80 }, { altaVelocitaM: -1 }, { altaVelocitaM: 9000 }, { scatti: 2.5 }, { velocitaMax: 60 }])('valori impossibili rifiutati: %j', x => {
+    expect(() => salvaGps(s, 'serra', SENZA, [{ ...riga, ...x }])).toThrow('Neri: controlla')
+  })
+  test('serve almeno un giocatore, e deve aver partecipato', () => {
+    expect(() => salvaGps(s, 'serra', SENZA, [])).toThrow('Inserisci i dati di almeno un giocatore')
+    expect(() => salvaGps(s, 'serra', 'portieri-2026-12-16', [riga])).toThrow('Neri non partecipava')
+  })
 })

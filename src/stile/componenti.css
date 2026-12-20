@@ -145,3 +145,5 @@ th { font-size: 14px; color: var(--mute); font-weight: 600; }
   .riga-settimana { grid-template-columns: minmax(0, 2fr) 110px 90px minmax(0, 1.4fr) 130px 44px; }
   .riga-settimana > .campo:nth-of-type(1), .riga-settimana > .campo:nth-of-type(4) { grid-column: auto; }
 }
+.compila input { width: 92px; min-height: 44px; border: 1px solid var(--mute); border-radius: var(--raggio-s); background: #fff; padding: 8px 10px; font-size: 16px; text-align: right; }
+.compila td { padding: 5px 6px; }

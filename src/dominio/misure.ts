@@ -1,14 +1,36 @@
-import { finita } from './allenamenti'
+import { finita, partecipa } from './allenamenti'
 import { nuovoId } from './notifiche'
 import { dopoGiorni } from './orologio'
-import { richiediRuolo } from './permessi'
-import type { Disponibilita, Reparto, Seduta, StatoApp, TestAtletico } from './tipi'
+import { persona, richiediRuolo } from './permessi'
+import type { Disponibilita, Gps, Reparto, Seduta, StatoApp, TestAtletico } from './tipi'
 import type { Vista } from './vista'
 
 /** Allenamenti e partite di squadra già svolti, dal più vecchio. */
 export const ultimeSedute = (v: Vista, quante = Infinity): Seduta[] => {
   const svolte = v.sedute.filter(x => x.tipo !== 'impegno' && x.partecipanti === 'squadra' && !x.annullata && finita(x, v.ora))
   return quante === Infinity ? svolte : svolte.slice(-quante)
+}
+
+/** Allenamenti e partite svolti, anche dei soli portieri, dal più recente. */
+export const sedutePerGps = (v: Pick<Vista, 'sedute' | 'ora'>): Seduta[] => v.sedute.filter(x => conGps(x, v.ora)).reverse()
+const conGps = (x: Seduta, ora: string) => x.tipo !== 'impegno' && !x.annullata && finita(x, ora)
+
+export type RigaGps = Omit<Gps, 'sedutaId' | 'data'>
+
+/** I dati ricevuti sostituiscono quelli della seduta: chi non c'è nell'elenco resta senza. */
+export function salvaGps(s: StatoApp, daId: string, sedutaId: string, righe: RigaGps[]): StatoApp {
+  richiediRuolo(s, daId, 'preparatore')
+  const x = s.sedute.find(y => y.id === sedutaId)
+  if (!x || !conGps(x, s.ora)) throw new Error('Scegli un allenamento o una partita già svolti')
+  if (!righe.length) throw new Error('Inserisci i dati di almeno un giocatore')
+  for (const r of righe) {
+    const p = persona(s, r.giocatoreId), tra = (n: number, min: number, max: number) => n >= min && n <= max
+    if (!partecipa(p, x)) throw new Error(`${p.cognome} non partecipava a questa seduta`)
+    if (!tra(r.distanzaKm, 0.1, 25) || !tra(r.altaVelocitaM, 0, r.distanzaKm * 1000) || !Number.isInteger(r.scatti) || !tra(r.scatti, 0, 300) || !tra(r.velocitaMax, 1, 45))
+      throw new Error(`${p.cognome}: controlla che ci siano tutti e quattro i valori e che siano realistici`)
+  }
+  const nuovi: Gps[] = righe.map(r => ({ ...r, sedutaId, data: x.inizio.slice(0, 10) }))
+  return { ...s, gps: [...s.gps.filter(g => g.sedutaId !== sedutaId), ...nuovi].sort((a, b) => a.data.localeCompare(b.data)) }
 }
 
 export function faticaMedia(v: Vista, sedutaId: string): number | undefined {
@@ -25,7 +47,9 @@ export function carico(v: Vista, giocatoreId: string): { data: string; valore: n
 
 export function presenze(v: Vista, giocatoreId: string): { presenti: number; totale: number } {
   const allenamenti = new Set(ultimeSedute(v).filter(x => x.tipo === 'allenamento').map(x => x.id))
-  return { presenti: v.gps.filter(g => g.giocatoreId === giocatoreId && allenamenti.has(g.sedutaId)).length, totale: allenamenti.size }
+  // Il GPS può mancare per un'intera seduta: anche il questionario dice chi c'era.
+  const presente = new Set([...v.gps, ...v.questionari].filter(x => x.giocatoreId === giocatoreId && allenamenti.has(x.sedutaId)).map(x => x.sedutaId))
+  return { presenti: presente.size, totale: allenamenti.size }
 }
 
 export function perReparto(v: Vista): Record<Reparto, Record<Disponibilita, number>> {

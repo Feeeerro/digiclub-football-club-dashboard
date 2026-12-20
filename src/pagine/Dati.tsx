@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { aggiungiTest, caricoSettimana, confrontoTest, faticaMedia, PROVE, ultimeSedute, type Prova } from '../dominio/misure'
-import type { Reparto } from '../dominio/tipi'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { partecipa } from '../dominio/allenamenti'
+import { aggiungiTest, caricoSettimana, confrontoTest, faticaMedia, PROVE, salvaGps, sedutePerGps, ultimeSedute, type Prova } from '../dominio/misure'
+import type { Reparto, Seduta } from '../dominio/tipi'
 import { useApp, useVista } from '../stato/AppProvider'
 import { Campo, Errore } from '../ui/Campi'
 import { giorno, maiuscola, NOME_REPARTO, numero, quando } from '../ui/formato'
+import { ArrowLeft, Plus } from '../ui/icone'
 import { Grafico } from '../ui/Grafico'
 import { EsitoTest, MisureGiocatore, TestGiocatore } from '../ui/MisureGiocatore'
 import { useMessaggio } from '../ui/Messaggio'
@@ -53,12 +55,13 @@ function Carico() {
 
 function TabellaGps() {
   const v = useVista(), { giocatori, filtro } = useGiocatori()
-  const sedute = ultimeSedute(v).filter(x => v.gps.some(g => g.sedutaId === x.id)).reverse(), [scelta, setScelta] = useState(sedute[0]?.id)
+  const sedute = sedutePerGps(v).filter(x => v.gps.some(g => g.sedutaId === x.id)), [parametri] = useSearchParams()
+  const [scelta, setScelta] = useState(() => sedute.find(x => x.id === parametri.get('seduta'))?.id ?? sedute[0]?.id)
   const di = new Map(v.gps.filter(g => g.sedutaId === scelta).map(g => [g.giocatoreId, g]))
   const righe = giocatori.flatMap(p => di.get(p.id) ?? []).sort((a, b) => b.distanzaKm - a.distanzaKm)
   return (
     <>
-      <div><h1>GPS</h1><p className="muto">In questa demo i valori sono inventati. Nella versione reale arrivano dai dispositivi dei giocatori.</p></div>
+      <div className="testa-pagina"><div><h1>GPS</h1><p className="muto">In questa demo i valori sono inventati.</p></div>{v.io.ruolo === 'preparatore' && <Link to="/dati/gps/inserisci" className="bottone"><Plus size={20} aria-hidden />Inserisci i dati</Link>}</div>
       <section className="carta">
         {sedute.length === 0 ? <p className="vuoto">Non ci sono ancora dati GPS.</p> : <>
           <div className="filtri"><label>Seduta<select value={scelta} onChange={e => setScelta(e.target.value)}>{sedute.map(x => <option key={x.id} value={x.id}>{maiuscola(quando(x.inizio.slice(0, 10), v.ora))}, {x.titolo}</option>)}</select></label>{filtro}</div>
@@ -69,6 +72,61 @@ function TabellaGps() {
         </>}
       </section>
     </>
+  )
+}
+
+export function InserisciGps() {
+  const v = useVista(), [parametri, setParametri] = useSearchParams(), sedute = sedutePerGps(v), ha = new Set(v.gps.map(g => g.sedutaId))
+  const indietro = <Link to="/dati/gps" className="azioni"><ArrowLeft size={20} aria-hidden />GPS</Link>
+  if (v.io.ruolo !== 'preparatore') return <>{indietro}<p className="carta">Solo il preparatore atletico può inserire i dati GPS.</p></>
+  // Si parte dall'ultima seduta di squadra rimasta senza dati.
+  const scelta = sedute.find(x => x.id === parametri.get('seduta')) ?? sedute.find(x => !ha.has(x.id) && x.partecipanti === 'squadra') ?? sedute[0]
+  return (
+    <>
+      {indietro}
+      <div><h1>Inserisci i dati GPS</h1><p className="muto">Compila solo chi ha usato il dispositivo e lascia vuote le altre righe.</p></div>
+      {!scelta ? <p className="carta">Non ci sono ancora allenamenti o partite svolti.</p> : (
+        <section className="carta">
+          <div className="filtri"><label>Seduta<select value={scelta.id} onChange={e => setParametri({ seduta: e.target.value }, { replace: true })}>{sedute.map(x => <option key={x.id} value={x.id}>{maiuscola(quando(x.inizio.slice(0, 10), v.ora))}, {x.titolo}{ha.has(x.id) ? '' : ' (senza dati)'}</option>)}</select></label></div>
+          <ModuloGps key={scelta.id} x={scelta} />
+        </section>
+      )}
+    </>
+  )
+}
+
+const CAMPI = [['distanzaKm', 'Distanza, km'], ['altaVelocitaM', 'Alta velocità, m'], ['scatti', 'Scatti'], ['velocitaMax', 'Massima, km/h']] as const
+type RigaTesto = Record<typeof CAMPI[number][0], string>
+const numeroDa = (t: string) => t.trim() ? Number(t.replace(',', '.')) : NaN
+
+function ModuloGps({ x }: { x: Seduta }) {
+  const v = useVista(), { esegui } = useApp(), avvisa = useMessaggio(), vai = useNavigate(), giocatori = v.persone.filter(p => p.area === 'spogliatoio' && partecipa(p, x))
+  const [righe, setRighe] = useState<Record<string, RigaTesto>>(() => Object.fromEntries(giocatori.map(p => {
+    const g = v.gps.find(y => y.sedutaId === x.id && y.giocatoreId === p.id), testo = (n?: number) => n === undefined ? '' : String(n).replace('.', ',')
+    return [p.id, { distanzaKm: testo(g?.distanzaKm), altaVelocitaM: testo(g?.altaVelocitaM), scatti: testo(g?.scatti), velocitaMax: testo(g?.velocitaMax) }]
+  })))
+  const [errore, setErrore] = useState<string>()
+  const salva = (e: FormEvent) => {
+    e.preventDefault()
+    const piene = giocatori.filter(p => Object.values(righe[p.id]).some(t => t.trim()))
+    const esito = esegui(s => salvaGps(s, v.io.id, x.id, piene.map(p => { const r = righe[p.id]; return { giocatoreId: p.id, distanzaKm: numeroDa(r.distanzaKm), altaVelocitaM: numeroDa(r.altaVelocitaM), scatti: numeroDa(r.scatti), velocitaMax: numeroDa(r.velocitaMax) } })))
+    if (!esito.ok) return setErrore(esito.errore)
+    avvisa('Dati GPS salvati')
+    vai(`/dati/gps?seduta=${x.id}`)
+  }
+  return (
+    <form className="modulo" onSubmit={salva} noValidate>
+      <div className="tabella compila"><table>
+        <thead><tr><th>Giocatore</th>{CAMPI.map(([, nome]) => <th key={nome}>{nome}</th>)}</tr></thead>
+        <tbody>{giocatori.map(p => (
+          <tr key={p.id}><td>{p.nome} {p.cognome}</td>{CAMPI.map(([campo, nome]) => (
+            <td key={campo}><input inputMode="decimal" aria-label={`${nome}, ${p.nome} ${p.cognome}`} value={righe[p.id][campo]} onChange={e => setRighe({ ...righe, [p.id]: { ...righe[p.id], [campo]: e.target.value } })} /></td>
+          ))}</tr>
+        ))}</tbody>
+      </table></div>
+      <Errore>{errore}</Errore>
+      <div className="azioni"><button className="bottone">Salva i dati</button></div>
+    </form>
   )
 }
 

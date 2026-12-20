@@ -5,6 +5,8 @@ import { PERSONE } from './persone'
 import { SEDUTE } from './sedute'
 
 const OGGI = 'seduta-2026-12-17'
+/** Il preparatore deve ancora caricare questi dati: nella demo si può provare a farlo. */
+const SENZA_GPS = 'seduta-2026-12-16'
 const giocatori = PERSONE.filter(p => p.area === 'spogliatoio')
 const fermoDal: Record<string, string> = { vitale: '2026-11-29', fabbri: '2026-12-13' }
 // fatica media e chilometri tipici per giorno della settimana (0 = domenica, partita)
@@ -26,12 +28,13 @@ function misure() {
       // Assenza occasionale per chi è in rosa, mai oggi.
       if (r() < 0.04 && x.id !== OGGI) continue
       const distanzaKm = p.id === 'sartori' && x.id === OGGI ? 8.4 : unDecimale(km * (portiere ? 0.5 : 1) * (1 + c * 0.14 + (r() - 0.5) * 0.12))
-      if (x.partecipanti === 'squadra') gps.push({
+      const dato = {
         giocatoreId: p.id, sedutaId: x.id, data: x.inizio.slice(0, 10), distanzaKm,
         altaVelocitaM: Math.round(distanzaKm * (portiere ? 18 : 78) * (0.85 + r() * 0.3)),
         scatti: Math.round(distanzaKm * (portiere ? 1 : 2.6) * (0.8 + r() * 0.4)),
         velocitaMax: unDecimale((portiere ? 26 : p.reparto === 'attaccanti' ? 31.5 : 30) + c * 2 + r() * 1.6),
-      })
+      }
+      if (x.partecipanti === 'squadra' && x.id !== SENZA_GPS) gps.push(dato)
       // Sartori e Leone devono ancora rispondere sull'allenamento di oggi.
       if (x.id === OGGI && ['sartori', 'leone'].includes(p.id)) continue
       questionari.push({

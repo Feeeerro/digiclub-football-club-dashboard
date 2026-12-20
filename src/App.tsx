@@ -8,7 +8,7 @@ import { AreaMedica, CartellaGiocatore, GiocatoriMedica, Visite } from './pagine
 import { DettaglioComunicazione, ElencoComunicazioni, NuovaComunicazione } from './pagine/Comunicazioni'
 import { Convocazioni } from './pagine/Convocazioni'
 import { Crediti } from './pagine/Crediti'
-import { DatiCarico, DatiGps, DatiTest } from './pagine/Dati'
+import { DatiCarico, DatiGps, DatiTest, InserisciGps } from './pagine/Dati'
 import { PaginaProgramma } from './pagine/Programma'
 import { Settimana } from './pagine/Settimana'
 import { Inizio } from './pagine/Inizio'
@@ -67,6 +67,7 @@ export function Pagine() {
         <Route path="/crediti" element={<Crediti />} />
         <Route path="/dati" element={<DatiCarico />} />
         <Route path="/dati/gps" element={<DatiGps />} />
+        {vista.io.area !== 'spogliatoio' && <Route path="/dati/gps/inserisci" element={<InserisciGps />} />}
         <Route path="/dati/test" element={<DatiTest />} />
         <Route path="/andamento" element={<Andamento />} />
         <Route path="/analisi" element={<ElencoAnalisi />} />
