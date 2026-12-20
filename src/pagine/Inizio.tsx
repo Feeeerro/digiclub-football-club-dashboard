@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useClub } from '../club/ClubProvider'
 import { Personalizza } from '../club/Personalizza'
@@ -14,6 +14,8 @@ const CHAT = ['Chi porta i palloni?', 'Io no', 'Ahahah', 'Ragazzi la borraccia',
 
 export function Inizio() {
   const { profili, cambiaPersona, modificato } = useApp(), vai = useNavigate(), guida = usePercorso(), club = useClub()
+  // I ruoli sono in fondo alla pagina: quella che si apre deve partire dall'inizio.
+  useEffect(() => () => window.scrollTo(0, 0), [])
   const [chiesto, setChiesto] = useState<PercorsoId>()
   const avvia = (id: PercorsoId) => modificato ? setChiesto(id) : guida.avvia(id)
   return (

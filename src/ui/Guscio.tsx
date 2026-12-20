@@ -29,7 +29,7 @@ export const personaDelRuolo = (profili: Persona[], r: RuoloId) => r === 'giocat
 
 function CambioRuolo() {
   const { profili, cambiaPersona } = useApp(), { io } = useVista(), vai = useNavigate()
-  const passa = (id: string) => { cambiaPersona(id); vai('/oggi') }
+  const passa = (id: string) => { cambiaPersona(id); vai('/oggi'); window.scrollTo(0, 0) }
   return (
     <div className="ruolo">
       <label>Stai guardando come

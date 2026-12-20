@@ -87,3 +87,15 @@ test('segnato un esercizio, sul telefono si vede il titolo del successivo', asyn
   await expect(page.getByText('Esercizio 2 di 4')).toBeInViewport()
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
 })
+test('scelto un ruolo dal telefono, la pagina si apre dall’inizio', async ({ page }) => {
+  await page.setViewportSize(TELEFONO)
+  for (const ruolo of ['Fisioterapista', 'Allenatore']) {
+    await entra(page, ruolo)
+    await expect.poll(() => page.evaluate(() => scrollY), { message: ruolo }).toBe(0)
+  }
+  // Anche restando su Oggi: cambia solo il ruolo, non l'indirizzo.
+  await page.evaluate(() => window.scrollTo(0, 500))
+  await page.getByLabel('Stai guardando come').locator('visible=true').selectOption('Preparatore atletico')
+  await expect(page.getByRole('heading', { name: 'Ciao Giulia' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+})
