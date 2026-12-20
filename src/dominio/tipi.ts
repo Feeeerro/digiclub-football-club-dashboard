@@ -14,7 +14,7 @@ export interface Comunicazione {
 }
 export interface Messaggio { id: string; area: AreaId; autoreId: string; testo: string; inviata: string; rispostaA?: string }
 /** Una parte dell'allenamento. I blocchi sono in ordine di esecuzione. */
-export interface Blocco { id: string; attivita: string; durataMin: number; nota: string; autoreId: string }
+export interface Blocco { id: string; attivita: string; durataMin: number; nota: string; autoreId: string; /** Id dei giocatori: la prima è la squadra A. */ squadre: string[][] }
 export interface Seduta {
   id: string; tipo: 'allenamento' | 'impegno' | 'partita'; titolo: string; inizio: string; durataMin: number; luogo: string
   /** Informazioni pratiche per partite ed eventi. */

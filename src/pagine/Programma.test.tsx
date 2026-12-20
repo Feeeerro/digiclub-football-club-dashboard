@@ -77,3 +77,35 @@ test('senza programma il giocatore lo sa e lo staff può impostarlo', () => {
   apriPagina(DOMANI, 'galli', vuoto)
   expect(contenuto().getByRole('link', { name: 'Imposta il programma' })).toBeVisible()
 })
+
+describe('squadre', () => {
+  test('l’allenatore parte da una divisione pronta, la corregge e la salva', async () => {
+    const { utente, stato } = apriPagina(`${DOMANI}/programma`, 'galli')
+    await utente.click(within(contenuto().getByRole('group', { name: /Esercitazione tattica/ })).getByRole('button', { name: 'Crea le squadre' }))
+    const f = within(screen.getByRole('dialog', { name: 'Squadre' }))
+    expect(f.getByText('Squadra A: 10. Squadra B: 10.')).toBeVisible()
+    expect(f.queryByLabelText(/Vitale/)).toBeNull()
+    expect(f.getByLabelText(/Simone Morelli/)).toHaveValue('')
+    await utente.click(f.getByRole('radio', { name: '3' }))
+    await utente.click(f.getByRole('button', { name: 'Dividi in modo equilibrato' }))
+    await utente.selectOptions(f.getByLabelText(/Simone Morelli/), 'Squadra C')
+    await utente.click(f.getByRole('button', { name: 'Usa queste squadre' }))
+    await utente.click(contenuto().getByRole('button', { name: 'Salva il programma' }))
+    const b = stato().sedute.find(x => x.id === 'seduta-2026-12-18')!.programma[1]
+    expect(b.squadre).toHaveLength(3)
+    expect(b.squadre[2]).toContain('morelli')
+    expect(b.squadre.flat()).toHaveLength(21)
+  })
+  test('il preparatore non può crearle', () => {
+    apriPagina(`${DOMANI}/programma`, 'serra')
+    expect(contenuto().queryByRole('button', { name: /le squadre/ })).toBeNull()
+  })
+  test('il giocatore trova subito la sua squadra; lo staff vede chi nel frattempo si è fermato', () => {
+    apriPagina(DOMANI, 'sartori')
+    expect(programma().getByText(/Sei nella squadra [AB]/)).toBeVisible()
+    cleanup()
+    const s = statoIniziale()
+    apriPagina(DOMANI, 'galli', { ...s, statiFisici: s.statiFisici.map(f => f.giocatoreId === 'sartori' ? { ...f, stato: 'fermo', rientro: '2026-12-30' } : f) })
+    expect(programma().getByText(/Non più disponibili: Luca Sartori/)).toBeVisible()
+  })
+})

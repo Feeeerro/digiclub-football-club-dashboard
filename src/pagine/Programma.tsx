@@ -1,13 +1,15 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { attivitaDi, orari, programmabile, programmaDi, puoProgrammare, salvaProgramma, type NuovoBlocco, type Parte } from '../dominio/programma'
-import type { Seduta } from '../dominio/tipi'
+import { attivitaDi, convocabili, dividiSquadre, nomeSquadra, orari, programmabile, programmaDi, puoFareSquadre, puoProgrammare, salvaProgramma, type NuovoBlocco, type Parte } from '../dominio/programma'
+import type { Reparto, Seduta } from '../dominio/tipi'
 import { useApp, useVista } from '../stato/AppProvider'
-import { Campo, Errore } from '../ui/Campi'
-import { maiuscola, quando } from '../ui/formato'
-import { ArrowDown, ArrowLeft, ArrowUp, PencilSimple, Plus, X } from '../ui/icone'
+import { Campo, Errore, Scelte } from '../ui/Campi'
+import { maiuscola, NOME_REPARTO, quando } from '../ui/formato'
+import { ArrowDown, ArrowLeft, ArrowUp, PencilSimple, Plus, UsersThree, Warning, X } from '../ui/icone'
+import { Finestra } from '../ui/Finestra'
 import { useMessaggio } from '../ui/Messaggio'
-import { nomeIntero, trovaPersona } from '../ui/persone'
+import { cognome, nomeIntero, trovaPersona } from '../ui/persone'
+import { StatoGiocatore } from '../ui/StatoGiocatore'
 
 const TITOLO: Record<Parte, string> = { squadra: 'Programma', portieri: 'Programma dei portieri' }
 const minuti = (b: { durataMin: number }[]) => b.reduce((t, x) => t + (x.durataMin || 0), 0)
@@ -30,12 +32,26 @@ function Programma({ x, parte }: { x: Seduta; parte: Parte }) {
       <ol className="righe">{blocchi.map((b, i) => (
         <li key={b.id} className="riga">
           <b className="ora">{ore[i]}</b>
-          <span><strong>{attivitaDi(parte)[b.attivita]}</strong>{b.nota && <span className="sotto">{b.nota}</span>}{trovaPersona(v, b.autoreId).ruolo === 'preparatore' && <span className="sotto">Con {nomeIntero(v, b.autoreId)}</span>}</span>
+          <span><strong>{attivitaDi(parte)[b.attivita]}</strong>{b.nota && <span className="sotto">{b.nota}</span>}<Squadre squadre={b.squadre} />{trovaPersona(v, b.autoreId).ruolo === 'preparatore' && <span className="sotto">Con {nomeIntero(v, b.autoreId)}</span>}</span>
           <span className="muto">{b.durataMin} min</span>
         </li>
       ))}</ol>
       {scrive && <div className="azioni"><Link to={`/allenamenti/${x.id}/programma${parte === 'portieri' ? '-portieri' : ''}`} className="bottone secondo"><PencilSimple size={20} aria-hidden />{blocchi.length ? 'Modifica' : 'Imposta'} il {titolo.toLowerCase()}</Link></div>}
     </section>
+  )
+}
+
+function Squadre({ squadre }: { squadre: string[][] }) {
+  const v = useVista(), mia = squadre.findIndex(q => q.includes(v.io.id))
+  if (!squadre.length) return null
+  // Ai giocatori arriva solo il proprio stato fisico, quindi l'avviso resta allo staff.
+  const fermi = v.io.area === 'spogliatoio' ? [] : squadre.flat().filter(id => v.statiFisici.find(f => f.giocatoreId === id)?.stato === 'fermo')
+  return (
+    <span className="squadre">
+      {mia >= 0 && <span className="segno acceso">Sei nella {nomeSquadra(mia).replace('S', 's')}</span>}
+      {squadre.map((q, i) => <span key={i} className="sotto"><b>{nomeSquadra(i)}</b> {q.map(id => cognome(v, id)).join(', ')}</span>)}
+      {fermi.length > 0 && <span className="stato a-rischio" style={{ whiteSpace: 'normal' }}><Warning size={18} aria-hidden />Non più disponibili: {fermi.map(id => nomeIntero(v, id)).join(', ')}</span>}
+    </span>
   )
 }
 
@@ -92,6 +108,8 @@ function ModuloProgramma({ x, parte }: { x: Seduta; parte: Parte }) {
                   <Campo etichetta="Minuti"><input type="number" inputMode="numeric" min={1} max={240} value={y.durataMin || ''} onChange={e => cambia(y.chiave, { durataMin: Number(e.target.value) })} /></Campo>
                   <Campo etichetta="Nota"><input value={y.nota} maxLength={200} onChange={e => cambia(y.chiave, { nota: e.target.value })} /></Campo>
                 </div>
+                {parte === 'squadra' && puoFareSquadre(v.io) && <SceltaSquadre x={x} nome={nome} squadre={y.squadre} onCambia={squadre => cambia(y.chiave, { squadre })} />}
+                {!puoFareSquadre(v.io) && y.squadre.length > 0 && <Squadre squadre={y.squadre} />}
               </fieldset>
             )
           })}
@@ -102,10 +120,62 @@ function ModuloProgramma({ x, parte }: { x: Seduta; parte: Parte }) {
         <section className="carta">
           <h2>Scegli le esercitazioni</h2>
           <div className="azioni">{Object.entries(nomi).map(([id, nome]) => (
-            <button key={id} type="button" className="bottone secondo" aria-label={`Aggiungi ${nome}`} onClick={() => setVoci([...voci, { chiave: contatore.current++, attivita: id, durataMin: 15, nota: '', autoreId: v.io.id }])}><Plus size={18} aria-hidden />{nome}</button>
+            <button key={id} type="button" className="bottone secondo" aria-label={`Aggiungi ${nome}`} onClick={() => setVoci([...voci, { chiave: contatore.current++, attivita: id, durataMin: 15, nota: '', squadre: [], autoreId: v.io.id }])}><Plus size={18} aria-hidden />{nome}</button>
           ))}</div>
         </section>
       </form>
     </>
+  )
+}
+
+function SceltaSquadre({ x, nome, squadre, onCambia }: { x: Seduta; nome: string; squadre: string[][]; onCambia: (s: string[][]) => void }) {
+  const [aperta, setAperta] = useState(false), chiudi = () => setAperta(false)
+  return (
+    <>
+      <Squadre squadre={squadre} />
+      <div className="azioni"><button type="button" className="bottone secondo" onClick={() => setAperta(true)}><UsersThree size={20} aria-hidden />{squadre.length ? 'Modifica' : 'Crea'} le squadre</button></div>
+      <Finestra aperta={aperta} onChiudi={chiudi} titolo="Squadre">
+        <ModuloSquadre x={x} nome={nome} iniziali={squadre} onChiudi={chiudi} onCambia={s => { onCambia(s); chiudi() }} />
+      </Finestra>
+    </>
+  )
+}
+
+function ModuloSquadre({ x, nome, iniziali, onCambia, onChiudi }: { x: Seduta; nome: string; iniziali: string[][]; onCambia: (s: string[][]) => void; onChiudi: () => void }) {
+  const v = useVista(), tutti = convocabili(v, x), stato = new Map(v.statiFisici.map(f => [f.giocatoreId, f.stato]))
+  // Chi è a rischio non entra da solo: lo decide l'allenatore.
+  const pronti = tutti.filter(p => stato.get(p.id) === 'disponibile')
+  const dividi = (n: number) => new Map(dividiSquadre(pronti, n).flatMap((q, i) => q.map(id => [id, i] as const)))
+  const [quante, setQuante] = useState(iniziali.length || 2)
+  const [posto, setPosto] = useState(() => iniziali.length ? new Map(iniziali.flatMap((q, i) => q.filter(id => tutti.some(p => p.id === id)).map(id => [id, i] as const))) : dividi(2))
+  const [errore, setErrore] = useState<string>()
+  const squadre = Array.from({ length: quante }, (_, i) => tutti.filter(p => posto.get(p.id) === i).map(p => p.id))
+  const usa = () => squadre.some(q => !q.length) ? setErrore('Ogni squadra ha bisogno di almeno un giocatore') : onCambia(squadre)
+  return (
+    <div className="modulo">
+      <div><h2>Squadre</h2><p className="muto">{nome}. Trovi solo i giocatori che non sono fermi.</p></div>
+      <Scelte legenda="Quante squadre" valore={quante} opzioni={[[2, '2'], [3, '3'], [4, '4']]} onScegli={n => { setQuante(n); setPosto(new Map([...posto].filter(([, i]) => i < n))) }} />
+      <div className="azioni"><button type="button" className="bottone secondo" onClick={() => { setPosto(dividi(quante)); setErrore(undefined) }}>Dividi in modo equilibrato</button></div>
+      <p role="status">{squadre.map((q, i) => `${nomeSquadra(i)}: ${q.length}`).join('. ')}.</p>
+      {(Object.keys(NOME_REPARTO) as Reparto[]).map(r => {
+        const gruppo = tutti.filter(p => p.reparto === r)
+        return gruppo.length > 0 && (
+          <div key={r}><h3>{NOME_REPARTO[r]}</h3><ul className="righe">{gruppo.map(p => (
+            <li key={p.id}><label className="assegna">
+              <span>{p.nome} {p.cognome}{stato.get(p.id) === 'a-rischio' && <><br /><StatoGiocatore stato="a-rischio" /></>}</span>
+              <select value={posto.get(p.id) ?? ''} onChange={e => { const n = new Map(posto); if (e.target.value === '') n.delete(p.id); else n.set(p.id, Number(e.target.value)); setPosto(n); setErrore(undefined) }}>
+                <option value="">Fuori</option>{squadre.map((_, i) => <option key={i} value={i}>{nomeSquadra(i)}</option>)}
+              </select>
+            </label></li>
+          ))}</ul></div>
+        )
+      })}
+      <Errore>{errore}</Errore>
+      <div className="azioni">
+        <button type="button" className="bottone" onClick={usa}>Usa queste squadre</button>
+        {iniziali.length > 0 && <button type="button" className="bottone secondo" onClick={() => onCambia([])}>Togli le squadre</button>}
+        <button type="button" className="bottone secondo" onClick={onChiudi}>Chiudi</button>
+      </div>
+    </div>
   )
 }

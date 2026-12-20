@@ -1,11 +1,17 @@
 import type { Seduta } from '../dominio/tipi'
+import { dividiSquadre } from '../dominio/programma'
+import { STATI_FISICI } from './medica'
+import { PERSONE } from './persone'
 import { dopoGiorni, giornoSettimana } from '../dominio/orologio'
 
 const CAMPO = 'Campo principale'
 const avversarie = ['Real Borgo', 'Virtus Pianalta', 'Atletico Fontana', 'Sporting Valdora', 'Polisportiva Roccaverde']
 
+const liberi = PERSONE.filter(p => p.area === 'spogliatoio' && STATI_FISICI.find(f => f.giocatoreId === p.id)!.stato === 'disponibile')
+const SQUADRE = dividiSquadre(liberi, 2)
+
 type Voce = [attivita: string, durataMin: number, nota?: string, autoreId?: string]
-const blocchi = (sedutaId: string, voci: Voce[], autore: string) => voci.map(([attivita, durataMin, nota = '', autoreId = autore], i) => ({ id: `${sedutaId}-${autore}-${i}`, attivita, durataMin, nota, autoreId }))
+const blocchi = (sedutaId: string, voci: Voce[], autore: string) => voci.map(([attivita, durataMin, nota = '', autoreId = autore], i) => ({ id: `${sedutaId}-${autore}-${i}`, attivita, durataMin, nota, autoreId, squadre: attivita === 'partitella' && sedutaId === 'seduta-2026-12-18' ? SQUADRE : [] }))
 
 const allenamenti: Record<number, [string, number, string, Voce[]]> = {
   2: ['Forza e possesso palla', 90, CAMPO, [['riscaldamento', 15], ['lavoro-forza', 30, 'In palestra, a gruppi di otto.', 'serra'], ['possessi', 35, '6 contro 6 con due jolly.'], ['defaticamento', 10]]],

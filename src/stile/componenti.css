@@ -132,3 +132,7 @@ th { font-size: 14px; color: var(--mute); font-weight: 600; }
 .testa-blocco .muto { display: block; font-size: 14px; }
 .testa-blocco .icona:disabled { opacity: .3; cursor: default; }
 .minuti-nota { display: grid; gap: 10px; grid-template-columns: 84px minmax(0, 1fr); }
+.squadre { display: grid; gap: 2px; justify-items: start; padding-top: 4px; }
+.squadre .sotto { color: var(--mute); }
+.assegna { display: grid; grid-template-columns: minmax(0, 1fr) 130px; gap: 10px; align-items: center; min-height: 44px; }
+.assegna select { min-height: 44px; border: 1px solid var(--mute); border-radius: var(--raggio-s); background: #fff; padding: 8px 10px; font-size: 16px; }

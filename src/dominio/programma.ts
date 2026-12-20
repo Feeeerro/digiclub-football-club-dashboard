@@ -1,8 +1,8 @@
 import { finita, partecipa } from './allenamenti'
 import { notifica, nuovoId } from './notifiche'
 import { dopoMinuti } from './orologio'
-import { richiediRuolo } from './permessi'
-import type { Blocco, Persona, Seduta, StatoApp } from './tipi'
+import { persona, richiediRuolo } from './permessi'
+import type { Blocco, Persona, Reparto, Seduta, StatoApp } from './tipi'
 
 /** Le esercitazioni tra cui si sceglie. L'ordine è quello dell'elenco sullo schermo. */
 export const ATTIVITA: Record<string, string> = {
@@ -23,6 +23,30 @@ const CHI = { squadra: ['allenatore', 'vice', 'preparatore'], portieri: ['all-po
 
 export const puoProgrammare = (p: Persona, parte: Parte): boolean => (CHI[parte] as readonly string[]).includes(p.ruolo)
 export const programmabile = (x: Seduta, ora: string): boolean => x.tipo === 'allenamento' && !x.annullata && !finita(x, ora)
+
+export const puoFareSquadre = (p: Persona): boolean => p.ruolo === 'allenatore' || p.ruolo === 'vice'
+export const nomeSquadra = (i: number) => `Squadra ${'ABCD'[i]}`
+
+/** Chi può stare in una squadra: partecipa alla seduta e non è fermo. */
+export const convocabili = (s: Pick<StatoApp, 'persone' | 'statiFisici'>, x: Seduta): Persona[] =>
+  s.persone.filter(p => p.area === 'spogliatoio' && partecipa(p, x) && s.statiFisici.find(f => f.giocatoreId === p.id)?.stato !== 'fermo')
+
+const REPARTI: Reparto[] = ['portieri', 'difensori', 'centrocampisti', 'attaccanti']
+
+/** Un giocatore a testa, reparto dopo reparto: le squadre restano pari per numero e per ruolo. */
+export function dividiSquadre(giocatori: Persona[], quante: number): string[][] {
+  const ordinati = [...giocatori].sort((a, b) => REPARTI.indexOf(a.reparto!) - REPARTI.indexOf(b.reparto!))
+  return Array.from({ length: quante }, (_, i) => ordinati.filter((_, n) => n % quante === i).map(p => p.id))
+}
+
+function controllaSquadre(s: StatoApp, x: Seduta, squadre: string[][]) {
+  if (!squadre.length) return
+  if (squadre.length < 2 || squadre.length > 4) throw new Error('Servono da due a quattro squadre')
+  if (squadre.some(q => !q.length)) throw new Error('Ogni squadra ha bisogno di almeno un giocatore')
+  const tutti = squadre.flat(), ammessi = new Set(convocabili(s, x).map(p => p.id)), fuori = tutti.find(id => !ammessi.has(id))
+  if (new Set(tutti).size !== tutti.length) throw new Error('Un giocatore può stare in una sola squadra')
+  if (fuori) throw new Error(`${persona(s, fuori).cognome} non è disponibile per questo allenamento`)
+}
 
 /** L'ora di inizio di ogni blocco, uno dopo l'altro. */
 export function orari(inizio: string, blocchi: { durataMin: number }[]): string[] {
@@ -47,7 +71,10 @@ export function salvaProgramma(s: StatoApp, daId: string, sedutaId: string, part
     const gia = b.id ? prima.get(b.id) : undefined
     let id = gia?.id
     if (!id) [id, n] = nuovoId(n, 'b')
-    return { id, attivita: b.attivita, durataMin: b.durataMin, nota: b.nota.trim(), autoreId: gia?.autoreId ?? daId }
+    // Le squadre le decidono gli allenatori: per gli altri restano quelle di prima.
+    const squadre = parte === 'squadra' && puoFareSquadre(io) ? b.squadre : gia?.squadre ?? []
+    if (JSON.stringify(squadre) !== JSON.stringify(gia?.squadre ?? [])) controllaSquadre(s, x, squadre)
+    return { id, attivita: b.attivita, durataMin: b.durataMin, nota: b.nota.trim(), autoreId: gia?.autoreId ?? daId, squadre }
   })
   if (JSON.stringify(programma) === JSON.stringify(programmaDi(x, parte))) return s
 

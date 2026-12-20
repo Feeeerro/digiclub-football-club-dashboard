@@ -1,13 +1,13 @@
 import { statoIniziale } from '../dati/iniziale'
 import { annullaSeduta, salvaSeduta } from './allenamenti'
 import { ErrorePermesso } from './permessi'
-import { ATTIVITA, ATTIVITA_PORTIERI, orari, salvaProgramma, type NuovoBlocco } from './programma'
+import { ATTIVITA, ATTIVITA_PORTIERI, convocabili, dividiSquadre, orari, salvaProgramma, type NuovoBlocco } from './programma'
 import type { StatoApp } from './tipi'
 import { vistaPer } from './vista'
 
 const s = statoIniziale(), DOMANI = 'seduta-2026-12-18'
 const seduta = (x: StatoApp, id = DOMANI) => x.sedute.find(y => y.id === id)!
-const blocco = (attivita: string, durataMin = 15, altro: Partial<NuovoBlocco> = {}): NuovoBlocco => ({ attivita, durataMin, nota: '', ...altro })
+const blocco = (attivita: string, durataMin = 15, altro: Partial<NuovoBlocco> = {}): NuovoBlocco => ({ attivita, durataMin, nota: '', squadre: [], ...altro })
 const nuove = (dopo: StatoApp, prima = s) => dopo.notifiche.filter(n => !prima.notifiche.some(v => v.id === n.id)).map(n => n.perId).sort()
 
 test('le esercitazioni sono le diciotto richieste', () => {
@@ -74,4 +74,39 @@ test('i programmi iniziali sono validi e durano quanto la seduta', () => {
     if (x.partecipanti === 'squadra') expect([x.id, x.programma.reduce((t, b) => t + b.durataMin, 0)]).toEqual([x.id, x.durataMin])
   }
   expect(seduta(s).programmaPortieri.length).toBeGreaterThan(0)
+})
+
+describe('squadre', () => {
+  const x = seduta(s), tutti = convocabili(s, x), liberi = tutti.filter(p => s.statiFisici.find(f => f.giocatoreId === p.id)!.stato === 'disponibile')
+  const con = (squadre: string[][]) => [blocco('partitella', 15, { squadre })]
+  test('si può scegliere tra chi partecipa e non è fermo', () => {
+    expect(tutti).toHaveLength(22)
+    expect(tutti.map(p => p.id)).not.toContain('vitale')
+    expect(convocabili(s, seduta(s, 'portieri-2026-12-18')).map(p => p.id)).toEqual(['bassi', 'orlandi', 'carli'])
+  })
+  test.each([2, 3, 4])('la divisione in %i è equilibrata per numero e per reparto', n => {
+    const squadre = dividiSquadre(liberi, n)
+    expect(squadre.flat().sort()).toEqual(liberi.map(p => p.id).sort())
+    const scarto = (k: number[]) => Math.max(...k) - Math.min(...k)
+    expect(scarto(squadre.map(q => q.length))).toBeLessThanOrEqual(1)
+    for (const r of ['portieri', 'difensori', 'centrocampisti', 'attaccanti']) expect(scarto(squadre.map(q => q.filter(id => liberi.find(p => p.id === id)!.reparto === r).length))).toBeLessThanOrEqual(1)
+  })
+  test('allenatore e allenatore in seconda le salvano; il preparatore non le cambia', () => {
+    for (const chi of ['galli', 'testa']) expect(seduta(salvaProgramma(s, chi, DOMANI, 'squadra', con([['neri'], ['costa']]))).programma[0].squadre).toEqual([['neri'], ['costa']])
+    const d = salvaProgramma(s, 'galli', DOMANI, 'squadra', con([['neri'], ['costa']])), b = seduta(d).programma[0]
+    const e = salvaProgramma(d, 'serra', DOMANI, 'squadra', [{ ...b, nota: 'Ritmo alto', squadre: [] }, blocco('test', 10, { squadre: [['neri'], ['costa']] })])
+    expect(seduta(e).programma.map(y => y.squadre)).toEqual([[['neri'], ['costa']], []])
+  })
+  test.each([
+    [[['neri']], 'Servono da due a quattro squadre'], [[['neri'], []], 'Ogni squadra ha bisogno di almeno un giocatore'],
+    [[['neri', 'costa'], ['neri']], 'Un giocatore può stare in una sola squadra'], [[['neri'], ['vitale']], 'Vitale non è disponibile per questo allenamento'],
+    [[['neri'], ['longo']], 'Longo non è disponibile per questo allenamento'],
+  ])('%j rifiutate', (squadre, errore) => {
+    expect(() => salvaProgramma(s, 'galli', DOMANI, 'squadra', con(squadre))).toThrow(errore)
+  })
+  test('se un giocatore si ferma dopo, il resto del programma si può ancora correggere', () => {
+    const d = salvaProgramma(s, 'galli', DOMANI, 'squadra', con([['neri'], ['costa']]))
+    const fermo = { ...d, statiFisici: d.statiFisici.map(f => f.giocatoreId === 'neri' ? { ...f, stato: 'fermo' as const } : f) }
+    expect(seduta(salvaProgramma(fermo, 'galli', DOMANI, 'squadra', [{ ...seduta(d).programma[0], nota: 'Nuova' }])).programma[0].nota).toBe('Nuova')
+  })
 })
