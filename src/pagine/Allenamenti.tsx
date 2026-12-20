@@ -1,23 +1,24 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { annullaSeduta, finita, partecipa, puoGestireSedute, salvaSeduta } from '../dominio/allenamenti'
-import { dopoGiorni, giornoSettimana } from '../dominio/orologio'
+import { DATA, dopoGiorni, giornoSettimana } from '../dominio/orologio'
 import type { Seduta } from '../dominio/tipi'
 import { useApp, useVista } from '../stato/AppProvider'
 import { Campo, Errore, Scelte } from '../ui/Campi'
 import { Questionario } from '../ui/Fastidio'
 import { Finestra } from '../ui/Finestra'
 import { dataBreve, dataLunga, maiuscola, numero, oraBreve, quando } from '../ui/formato'
-import { ArrowLeft, ArrowRight, PencilSimple, Plus } from '../ui/icone'
+import { ArrowLeft, ArrowRight, CalendarDots, PencilSimple, Plus } from '../ui/icone'
 import { useMessaggio } from '../ui/Messaggio'
 import { nomeIntero } from '../ui/persone'
 import { Programmi } from './Programma'
 
-const lunedi = (iso: string) => dopoGiorni(iso, -((giornoSettimana(iso) + 6) % 7))
+export const lunedi = (iso: string) => dopoGiorni(iso, -((giornoSettimana(iso) + 6) % 7))
 const CHI = (x: Seduta) => x.partecipanti === 'squadra' ? 'Tutta la squadra' : x.partecipanti === 'portieri' ? 'Portieri' : `${x.partecipanti.length} giocatori`
 
 export function Allenamenti() {
-  const v = useVista(), [inizio, setInizio] = useState(() => lunedi(v.ora))
+  const v = useVista(), [parametri, setParametri] = useSearchParams(), dal = parametri.get('dal')
+  const inizio = lunedi(dal && DATA.test(dal) ? dal : v.ora), setInizio = (g: string) => setParametri({ dal: g }, { replace: true })
   const giorni = Array.from({ length: 7 }, (_, i) => dopoGiorni(inizio, i))
   const della = (g: string) => v.sedute.filter(x => x.inizio.startsWith(g))
   const pieni = giorni.filter(g => della(g).length)
@@ -25,7 +26,7 @@ export function Allenamenti() {
     <>
       <div className="testa-pagina">
         <h1>Allenamenti</h1>
-        {puoGestireSedute(v.io) && <Link to="/allenamenti/nuova" className="bottone"><Plus size={20} aria-hidden />Aggiungi</Link>}
+        {puoGestireSedute(v.io) && <div className="azioni"><Link to={`/allenamenti/settimana${inizio > v.ora ? `?dal=${inizio}` : ''}`} className="bottone secondo"><CalendarDots size={20} aria-hidden />Programma la settimana</Link><Link to="/allenamenti/nuova" className="bottone"><Plus size={20} aria-hidden />Aggiungi</Link></div>}
       </div>
       <section className="carta">
         <div className="azioni" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
@@ -139,7 +140,7 @@ export function NuovaSeduta() {
   return <ModuloSeduta />
 }
 
-const SOLO_LORO = 'Allenamenti, partite ed eventi li fissano il team manager, l’allenatore e l’allenatore in seconda.'
+export const SOLO_LORO = 'Allenamenti, partite ed eventi li fissano il team manager, l’allenatore e l’allenatore in seconda.'
 const TIPI = [['allenamento', 'Allenamento'], ['partita', 'Partita'], ['impegno', 'Evento extra campo']] as const
 /** Valori di partenza che cambiano con il tipo. */
 const PROPOSTE: Record<Seduta['tipo'], Pick<Bozza, 'ora' | 'durataMin' | 'luogo'>> = {

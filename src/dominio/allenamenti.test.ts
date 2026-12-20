@@ -1,5 +1,5 @@
 import { statoIniziale } from '../dati/iniziale'
-import { annullaSeduta, compilaQuestionario, puoGestireSedute, questionarioDaFare, salvaSeduta } from './allenamenti'
+import { annullaSeduta, compilaQuestionario, puoGestireSedute, questionarioDaFare, salvaSeduta, salvaSettimana } from './allenamenti'
 import { ErrorePermesso } from './permessi'
 import type { StatoApp } from './tipi'
 import { vistaPer } from './vista'
@@ -67,4 +67,23 @@ test('una seduta non si crea né si sposta nel passato, ma quella in corso si co
   expect(() => salvaSeduta(s, 'galli', { ...nuova, id: 'seduta-2026-12-18', inizio: '2026-12-16T10:00' })).toThrow('Scegli un orario futuro')
   const x = s.sedute.find(y => y.id === 'seduta-2026-12-18')!, inCorso = { ...s, ora: x.inizio }
   expect(salvaSeduta(inCorso, 'galli', { ...x, luogo: 'Palestra' }).sedute.find(y => y.id === x.id)!.luogo).toBe('Palestra')
+})
+describe('settimana intera', () => {
+  const giorno = (g: string, altro = {}) => ({ ...nuova, titolo: `Seduta ${g}`, inizio: `2026-12-${g}T10:00`, ...altro })
+  test.each(['riva', 'galli', 'testa'])('%s fissa più allenamenti insieme e ogni giocatore riceve un solo avviso', chi => {
+    const d = salvaSettimana(s, chi, [giorno('22'), giorno('23'), giorno('22', { inizio: '2026-12-22T15:00', partecipanti: 'portieri' })])
+    expect(d.sedute).toHaveLength(s.sedute.length + 3)
+    expect(d.sedute.map(x => x.inizio)).toEqual([...d.sedute.map(x => x.inizio)].sort())
+    expect(nuove(d)).toHaveLength(24)
+    expect(nuove(d).find(n => n.perId === 'bassi')).toMatchObject({ testo: '3 nuovi allenamenti dal 22/12 al 23/12', link: '/allenamenti?dal=2026-12-22' })
+    expect(nuove(d).find(n => n.perId === 'neri')!.testo).toBe('2 nuovi allenamenti dal 22/12 al 23/12')
+  })
+  test('un solo allenamento si annuncia al singolare', () => {
+    expect(nuove(salvaSettimana(s, 'riva', [giorno('22')]))[0].testo).toBe('Nuovo allenamento il 22/12')
+  })
+  test('se un giorno è sbagliato non si salva niente, e si sa quale', () => {
+    expect(() => salvaSettimana(s, 'riva', [giorno('22'), giorno('23', { titolo: '' })])).toThrow('Mercoledì 23: Completa titolo, data, ora e durata')
+    expect(() => salvaSettimana(s, 'riva', [])).toThrow('Aggiungi almeno un allenamento')
+    expect(() => salvaSettimana(s, 'serra', [giorno('22')])).toThrow(ErrorePermesso)
+  })
 })

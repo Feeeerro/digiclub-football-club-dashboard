@@ -88,3 +88,38 @@ test('il team manager aggiunge una partita o un evento extra campo scegliendo il
   await utente.click(contenuto().getByRole('button', { name: 'Salva' }))
   expect(stato().sedute.find(x => x.titolo === 'Visita alla scuola')).toMatchObject({ tipo: 'impegno', luogo: 'Scuola media', durataMin: 60 })
 })
+
+describe('settimana', () => {
+  test('il team manager fissa più giorni in una volta sola', async () => {
+    const { utente, stato } = apriPagina('/allenamenti', 'riva'), prima = stato().sedute.length
+    await utente.click(contenuto().getByRole('link', { name: 'Programma la settimana' }))
+    expect(contenuto().getByText('Settimana dal 21 dic al 27 dic')).toBeVisible()
+    for (const g of ['martedì', 'giovedì']) await utente.click(contenuto().getByRole('button', { name: `Aggiungi un allenamento, ${g}` }))
+    const [primo] = contenuto().getAllByLabelText('Titolo')
+    await utente.clear(primo); await utente.type(primo, 'Ripresa')
+    await utente.click(contenuto().getByRole('button', { name: 'Salva 2 allenamenti' }))
+    expect(stato().sedute).toHaveLength(prima + 2)
+    expect(stato().sedute.filter(x => x.inizio > '2026-12-21').map(x => [x.titolo, x.inizio])).toEqual([['Ripresa', '2026-12-22T10:00'], ['Allenamento', '2026-12-24T10:00']])
+    expect(contenuto().getByText('Settimana dal 21 dic al 27 dic')).toBeVisible()
+    expect(contenuto().getByText('Ripresa')).toBeVisible()
+  })
+  test('si può ripartire dalla settimana prima', async () => {
+    const { utente, stato } = apriPagina('/allenamenti/settimana', 'riva'), prima = stato().sedute.length
+    await utente.click(contenuto().getByRole('button', { name: 'Copia dalla settimana prima' }))
+    await utente.click(contenuto().getByRole('button', { name: 'Salva 7 allenamenti' }))
+    expect(stato().sedute).toHaveLength(prima + 7)
+    expect(stato().sedute.find(x => x.inizio === '2026-12-25T10:00')).toMatchObject({ titolo: 'Tattica e palle inattive', durataMin: 60, programma: [] })
+  })
+  test('nei giorni passati non si aggiunge niente e si vede ciò che è già fissato', async () => {
+    const { utente } = apriPagina('/allenamenti/settimana', 'galli')
+    await utente.click(contenuto().getByRole('button', { name: 'Settimana prima' }))
+    expect(contenuto().queryByRole('button', { name: 'Aggiungi un allenamento, martedì' })).toBeNull()
+    expect(contenuto().getByRole('button', { name: 'Aggiungi un allenamento, sabato' })).toBeVisible()
+    expect(contenuto().getByText(/10:00 Rifinitura/)).toBeVisible()
+    expect(contenuto().getByRole('button', { name: 'Settimana prima' })).toBeDisabled()
+  })
+  test('gli altri ruoli non la aprono', () => {
+    apriPagina('/allenamenti/settimana', 'serra')
+    expect(contenuto().getByText(/li fissano il team manager/)).toBeVisible()
+  })
+})
