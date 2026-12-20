@@ -13,14 +13,17 @@ export const finita = (x: Seduta, ora: string) => dopoMinuti(x.inizio, x.durataM
 /** Allenamenti, partite ed eventi li fissano solo loro. Il programma di un allenamento segue altre regole. */
 export const puoGestireSedute = (p: Persona): boolean => ['allenatore', 'vice', 'tm'].includes(p.ruolo)
 
-export function salvaSeduta(s: StatoApp, daId: string, x: Omit<Seduta, 'id'> & { id?: string }): StatoApp {
+export type DatiSeduta = Omit<Seduta, 'id' | 'programma' | 'programmaPortieri' | 'annullata'>
+
+/** Il programma non passa da qui: chi fissa una seduta non può cambiarlo. */
+export function salvaSeduta(s: StatoApp, daId: string, x: DatiSeduta & { id?: string }): StatoApp {
   const prima = s.sedute.find(y => y.id === x.id)
   if (!puoGestireSedute(persona(s, daId))) throw new ErrorePermesso()
   const titolo = x.titolo.trim()
   if (!titolo || !DATA_E_ORA.test(x.inizio) || !(x.durataMin > 0)) throw new Error('Completa titolo, data, ora e durata')
   if (x.inizio !== prima?.inizio && x.inizio <= s.ora) throw new Error('Scegli un orario futuro')
   const [id, conId] = prima ? [prima.id, s] : nuovoId(s, 'seduta')
-  const seduta: Seduta = { ...x, id, titolo }
+  const seduta: Seduta = { ...x, id, titolo, note: x.note.trim(), programma: prima?.programma ?? [], programmaPortieri: prima?.programmaPortieri ?? [], annullata: prima?.annullata }
   const sedute = [...s.sedute.filter(y => y.id !== id), seduta].sort((a, b) => a.inizio.localeCompare(b.inizio))
   return notifica({ ...conId, sedute }, partecipanti(s, seduta), `${prima ? 'Modificato' : 'Nuovo'}: ${titolo}`, `/allenamenti/${id}`)
 }

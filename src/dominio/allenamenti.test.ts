@@ -5,7 +5,7 @@ import type { StatoApp } from './tipi'
 import { vistaPer } from './vista'
 
 const s = statoIniziale()
-const nuova = { tipo: 'allenamento', titolo: 'Scarico', inizio: '2026-12-21T10:00', durataMin: 45, luogo: 'Campo 2', programma: 'Corsa leggera', partecipanti: 'squadra' } as const
+const nuova = { tipo: 'allenamento', titolo: 'Scarico', inizio: '2026-12-21T10:00', durataMin: 45, luogo: 'Campo 2', note: '', partecipanti: 'squadra' } as const
 const OGGI = 'seduta-2026-12-17'
 const nuove = (dopo: StatoApp) => dopo.notifiche.filter(n => !s.notifiche.some(v => v.id === n.id))
 

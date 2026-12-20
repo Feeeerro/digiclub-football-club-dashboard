@@ -83,7 +83,7 @@ export function DettaglioSeduta() {
         <h1 className={x.annullata ? 'annullata' : undefined}>{x.titolo}</h1>
         {x.annullata && <p className="stato fermo">Annullata</p>}
         <p>{maiuscola(quando(x.inizio, v.ora))}, {x.durataMin} minuti<br />{x.luogo}<br />{CHI(x)}</p>
-        {x.programma && <><h2>Programma</h2><p className="testo">{x.programma}</p></>}
+        {x.note && <p className="testo">{x.note}</p>}
         {gestisco && (
           <div className="azioni">
             <button className="bottone secondo" onClick={() => setModifica(true)}><PencilSimple size={20} aria-hidden />Modifica</button>
@@ -144,23 +144,23 @@ const PROPOSTE: Record<Seduta['tipo'], Pick<Bozza, 'ora' | 'durataMin' | 'luogo'
   allenamento: { ora: '10:00', durataMin: 90, luogo: 'Campo principale' }, partita: { ora: '14:30', durataMin: 90, luogo: 'Stadio comunale' }, impegno: { ora: '15:00', durataMin: 60, luogo: '' },
 }
 const ESEMPIO: Record<Seduta['tipo'], string> = { allenamento: 'Per esempio: Tattica di reparto', partita: 'Per esempio: In casa con Real Borgo', impegno: 'Per esempio: Visita alla scuola' }
-interface Bozza { tipo: Seduta['tipo']; titolo: string; data: string; ora: string; durataMin: number; luogo: string; programma: string; partecipanti: Seduta['partecipanti'] }
+interface Bozza { tipo: Seduta['tipo']; titolo: string; data: string; ora: string; durataMin: number; luogo: string; note: string; partecipanti: Seduta['partecipanti'] }
 
 function ModuloSeduta({ iniziale, onFatto }: { iniziale?: Seduta; onFatto?: () => void }) {
   const v = useVista(), { esegui } = useApp(), avvisa = useMessaggio(), vai = useNavigate(), salvata = useRef(false)
   const [d, setD] = useState<Bozza>(() => iniziale
     ? { ...iniziale, data: iniziale.inizio.slice(0, 10), ora: oraBreve(iniziale.inizio) }
-    : { tipo: 'allenamento', titolo: '', data: dopoGiorni(v.ora, 1), ...PROPOSTE.allenamento, programma: '', partecipanti: 'squadra' })
+    : { tipo: 'allenamento', titolo: '', data: dopoGiorni(v.ora, 1), ...PROPOSTE.allenamento, note: '', partecipanti: 'squadra' })
   const [errore, setErrore] = useState<string>()
   const metti = (x: Partial<Bozza>) => setD({ ...d, ...x })
 
   const salva = (e: FormEvent) => {
     e.preventDefault()
     if (salvata.current) return
-    const { tipo, titolo, durataMin, luogo, programma, partecipanti } = d
+    const { tipo, titolo, durataMin, luogo, note, partecipanti } = d
     let id = iniziale?.id
     const esito = esegui(s => {
-      const dopo = salvaSeduta(s, v.io.id, { id, tipo, titolo, durataMin, luogo, programma, partecipanti, inizio: `${d.data}T${d.ora}` })
+      const dopo = salvaSeduta(s, v.io.id, { id, tipo, titolo, durataMin, luogo, note: tipo === 'allenamento' ? '' : note, partecipanti, inizio: `${d.data}T${d.ora}` })
       id ??= dopo.sedute.find(x => !s.sedute.some(y => y.id === x.id))?.id
       return dopo
     })
@@ -188,7 +188,7 @@ function ModuloSeduta({ iniziale, onFatto }: { iniziale?: Seduta; onFatto?: () =
             <Campo etichetta="Chi partecipa"><select value={d.partecipanti} onChange={e => metti({ partecipanti: e.target.value as 'squadra' | 'portieri' })}><option value="squadra">Tutta la squadra</option><option value="portieri">Portieri</option></select></Campo>
           )}
         </div>
-        <Campo etichetta="Programma" aiuto="Lo leggono i giocatori."><textarea value={d.programma} onChange={e => metti({ programma: e.target.value })} /></Campo>
+        {d.tipo !== 'allenamento' && <Campo etichetta="Informazioni" aiuto="Le leggono i giocatori: ritrovo, divisa, trasporto."><textarea value={d.note} onChange={e => metti({ note: e.target.value })} /></Campo>}
         <Errore>{errore}</Errore>
         <div className="azioni"><button className="bottone">Salva</button>{onFatto && <button type="button" className="bottone secondo" onClick={onFatto}>Lascia com’era</button>}</div>
       </form>

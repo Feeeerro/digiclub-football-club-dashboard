@@ -13,9 +13,16 @@ export interface Comunicazione {
   destinatari: string[]; copiaA: string[]; letture: Record<string, string>; sollecitata?: string; risposte: Risposta[]
 }
 export interface Messaggio { id: string; area: AreaId; autoreId: string; testo: string; inviata: string; rispostaA?: string }
+/** Una parte dell'allenamento. I blocchi sono in ordine di esecuzione. */
+export interface Blocco { id: string; attivita: string; durataMin: number; nota: string; autoreId: string }
 export interface Seduta {
   id: string; tipo: 'allenamento' | 'impegno' | 'partita'; titolo: string; inizio: string; durataMin: number; luogo: string
-  programma: string; partecipanti: 'squadra' | 'portieri' | string[]; annullata?: boolean
+  /** Informazioni pratiche per partite ed eventi. */
+  note: string
+  programma: Blocco[]
+  /** Non arriva ai giocatori di movimento: lo toglie vistaPer. */
+  programmaPortieri: Blocco[]
+  partecipanti: 'squadra' | 'portieri' | string[]; annullata?: boolean
 }
 export interface DatiFastidio { zona: string; lato: 'destro' | 'sinistro' | 'centrale'; intensita: 'lieve' | 'media' | 'forte'; nota: string }
 export interface Questionario { id: string; sedutaId: string; giocatoreId: string; fatica: number; compilato: string }

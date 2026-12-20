@@ -35,7 +35,7 @@ export function vistaPer(s: StatoApp, perId: string): Vista {
     io, ora: s.ora, persone: s.persone,
     comunicazioni: s.comunicazioni.flatMap(c => comunicazionePer(c, perId) ?? []),
     messaggi: s.messaggi.filter(m => m.area === io.area),
-    sedute: giocatore ? s.sedute.filter(x => partecipa(io, x)) : s.sedute,
+    sedute: giocatore ? s.sedute.filter(x => partecipa(io, x)).map(x => io.reparto === 'portieri' ? x : { ...x, programmaPortieri: [] }) : s.sedute,
     questionari: s.questionari.filter(visibile),
     gps: s.gps.filter(visibile),
     test: s.test.filter(visibile),

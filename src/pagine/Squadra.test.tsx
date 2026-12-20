@@ -145,7 +145,7 @@ describe('Convocazioni', () => {
 })
 
 test('una seduta appena creata compare tra i prossimi impegni', () => {
-  const s = salvaSeduta(statoIniziale(), 'galli', { tipo: 'allenamento', titolo: 'Seduta serale', inizio: '2026-12-17T18:00', durataMin: 45, luogo: 'Campo 2', programma: '', partecipanti: 'squadra' })
+  const s = salvaSeduta(statoIniziale(), 'galli', { tipo: 'allenamento', titolo: 'Seduta serale', inizio: '2026-12-17T18:00', durataMin: 45, luogo: 'Campo 2', note: '', partecipanti: 'squadra' })
   apriPagina('/oggi', 'neri', s)
   expect(contenuto().getByText('Seduta serale')).toBeVisible()
 })
