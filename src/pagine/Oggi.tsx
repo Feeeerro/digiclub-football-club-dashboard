@@ -9,7 +9,7 @@ import { ElencoGiocatori } from '../ui/ElencoGiocatori'
 import { Questionario } from '../ui/Fastidio'
 import { dataBreve, dataLunga, giorno, maiuscola, NOME_REPARTO, numero, quando } from '../ui/formato'
 import { Grafico } from '../ui/Grafico'
-import { Barbell, CalendarDots, ChartBar, ChatText, FirstAidKit } from '../ui/icone'
+import { Barbell, CalendarDots, ChartBar, ChatText, FirstAidKit, Plus } from '../ui/icone'
 import { useMessaggio } from '../ui/Messaggio'
 import { nomeERuolo, nomeIntero } from '../ui/persone'
 import { Riquadro } from '../ui/Riquadro'
@@ -110,7 +110,7 @@ function OggiFisio() {
     <Colonne
       a={<>
         <section className={aperte.length ? 'carta evidenza' : 'carta'} data-guida="segnalazioni"><h2>Da gestire</h2>{aperte.length ? <ElencoSegnalazioni elenco={aperte} /> : <p className="vuoto">Nessuna segnalazione nuova.</p>}</section>
-        <section className="carta"><h2>Visite di oggi</h2>{oggi.length ? <ul className="righe">{oggi.map(x => <li key={x.id}><Link to={`/area-medica/${x.giocatoreId}`} className="riga"><b>{x.quando.slice(11)}</b><span><strong>{nomeIntero(v, x.giocatoreId)}</strong><span className="sotto">{x.motivo}</span></span></Link></li>)}</ul> : <p className="vuoto">Nessuna visita oggi.</p>}</section>
+        <section className="carta"><h2>Visite di oggi</h2>{oggi.length ? <ul className="righe">{oggi.map(x => <li key={x.id}><Link to={`/area-medica/${x.giocatoreId}`} className="riga"><b>{x.quando.slice(11)}</b><span><strong>{nomeIntero(v, x.giocatoreId)}</strong><span className="sotto">{x.motivo}</span></span></Link></li>)}</ul> : <p className="vuoto">Nessuna visita oggi.</p>}<div className="azioni"><Link to="/area-medica/visite" className="bottone secondo"><Plus size={20} aria-hidden />Nuova visita</Link></div></section>
         <DaLeggere />
       </>}
       b={<section className="carta"><h2>A rischio o fermi</h2><ElencoGiocatori stati={v.statiFisici.filter(x => x.stato !== 'disponibile')} vuoto="Tutti disponibili." /></section>} />

@@ -98,7 +98,8 @@ export function Visite() {
   return (
     <>
       <h1>Visite</h1>
-      <section className="carta"><h2>In programma</h2><ElencoVisite conNome visite={ordinate.filter(x => x.quando >= v.ora)} /></section>
+      <ModuloVisita />
+      <section className="carta" aria-label="In programma"><h2>In programma</h2><ElencoVisite conNome visite={ordinate.filter(x => x.quando >= v.ora)} /></section>
       <Riquadro titolo="Passate" riassunto={String(passate.length)}><ElencoVisite conNome visite={passate} /></Riquadro>
     </>
   )
@@ -161,18 +162,21 @@ export function CartellaGiocatore() {
   )
 }
 
-function ModuloVisita({ giocatoreId }: { giocatoreId: string }) {
+/** Senza giocatore lo fa scegliere dalla rosa. */
+function ModuloVisita({ giocatoreId }: { giocatoreId?: string }) {
   const v = useVista(), { esegui } = useApp(), avvisa = useMessaggio(), [giornoP, oraP] = orarioProposto(v.ora).split('T')
   const [data, setData] = useState(giornoP), [ora, setOra] = useState(oraP), [motivo, setMotivo] = useState(''), [errore, setErrore] = useState<string>()
+  const [scelto, setScelto] = useState(''), rosa = v.persone.filter(p => p.area === 'spogliatoio').sort((a, b) => a.cognome.localeCompare(b.cognome))
   const invia = (e: FormEvent) => {
     e.preventDefault()
-    const esito = esegui(s => fissaVisita(s, v.io.id, { giocatoreId, quando: `${data}T${ora}`, motivo }))
+    const esito = esegui(s => fissaVisita(s, v.io.id, { giocatoreId: giocatoreId ?? scelto, quando: `${data}T${ora}`, motivo }))
     if (!esito.ok) return setErrore(esito.errore)
     setErrore(undefined); setMotivo(''); avvisa('Visita fissata, il giocatore è stato avvisato')
   }
   return (
     <form className="carta modulo" onSubmit={invia} noValidate data-guida="visita">
-      <h2>Fissa una visita</h2>
+      <h2>{giocatoreId ? 'Fissa una visita' : 'Nuova visita'}</h2>
+      {!giocatoreId && <Campo etichetta="Giocatore"><select value={scelto} onChange={e => setScelto(e.target.value)}><option value="">Scegli…</option>{rosa.map(p => <option key={p.id} value={p.id}>{p.nome} {p.cognome}</option>)}</select></Campo>}
       <div className="due">
         <Campo etichetta="Data"><input type="date" value={data} onChange={e => setData(e.target.value)} /></Campo>
         <Campo etichetta="Ora"><input type="time" value={ora} onChange={e => setOra(e.target.value)} /></Campo>

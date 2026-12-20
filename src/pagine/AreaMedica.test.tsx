@@ -57,7 +57,7 @@ test('terapia e diario si aggiungono, la segnalazione si chiude', async () => {
 })
 test('visite e giocatori', () => {
   apriPagina('/area-medica/visite', 'longo')
-  expect(contenuto().getByText('Simone Morelli')).toBeVisible()
+  expect(within(contenuto().getByRole('region', { name: 'In programma' })).getByText('Simone Morelli')).toBeVisible()
   expect(contenuto().getByText(/Oggi alle 18:00/)).toBeVisible()
 })
 test('elenco dei giocatori per il fisioterapista', () => {
@@ -89,4 +89,27 @@ test('finché lo staff aspetta, la segnalazione chiede prima la disponibilità',
   expect(contenuto().getByText(/Prima aggiorna la disponibilità/)).toBeVisible()
   await utente.click(contenuto().getByRole('button', { name: 'Salva disponibilità' }))
   expect(contenuto().getByRole('button', { name: 'Chiudi segnalazione' })).toBeVisible()
+})
+
+describe('nuova visita per un giocatore scelto', () => {
+  test('il fisioterapista la fissa dall’elenco delle visite', async () => {
+    const { utente, stato } = apriPagina('/area-medica/visite', 'longo')
+    const giocatore = contenuto().getByLabelText('Giocatore')
+    expect(within(giocatore).getAllByRole('option')).toHaveLength(25)
+    await utente.selectOptions(giocatore, 'Giacomo Neri')
+    await utente.type(contenuto().getByLabelText('Motivo'), 'Controllo del ginocchio')
+    await utente.click(contenuto().getByRole('button', { name: 'Fissa la visita' }))
+    expect(stato().visite.at(-1)).toMatchObject({ giocatoreId: 'neri', quando: '2026-12-17T17:00', motivo: 'Controllo del ginocchio' })
+    expect(within(contenuto().getByRole('region', { name: 'In programma' })).getByText('Giacomo Neri')).toBeVisible()
+  })
+  test('senza giocatore non si salva e si capisce perché', async () => {
+    const { utente, stato } = apriPagina('/area-medica/visite', 'longo'), prima = stato().visite.length
+    await utente.click(contenuto().getByRole('button', { name: 'Fissa la visita' }))
+    expect(contenuto().getByText('Scegli il giocatore')).toBeVisible()
+    expect(stato().visite).toHaveLength(prima)
+  })
+  test('ci si arriva anche dalla pagina di oggi', () => {
+    apriPagina('/oggi', 'longo')
+    expect(contenuto().getByRole('link', { name: 'Nuova visita' })).toHaveAttribute('href', expect.stringContaining('/area-medica/visite'))
+  })
 })

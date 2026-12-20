@@ -90,3 +90,6 @@ test('una segnalazione nuova non si chiude finché lo staff aspetta la disponibi
   const due = aggiornaDisponibilita(uno, 'longo', { giocatoreId: 'sartori', stato: 'disponibile', indicazione: '' })
   expect(chiudiSegnalazione(due, 'longo', id).segnalazioni.at(-1)!.stato).toBe('chiusa')
 })
+test('una visita si fissa solo per un giocatore', () => {
+  for (const giocatoreId of ['', 'galli']) expect(() => fissaVisita(statoIniziale(), 'longo', { giocatoreId, quando: '2026-12-18T15:00', motivo: 'x' })).toThrow('Scegli il giocatore')
+})

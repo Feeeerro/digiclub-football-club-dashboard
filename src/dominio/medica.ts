@@ -29,6 +29,7 @@ const quandoVisita = (s: StatoApp, iso: string) => {
 
 export function fissaVisita(s: StatoApp, fisioId: string, d: { giocatoreId: string; quando: string; motivo: string }): StatoApp {
   richiediRuolo(s, fisioId, 'fisio')
+  if (!s.persone.some(p => p.id === d.giocatoreId && p.area === 'spogliatoio')) throw new Error('Scegli il giocatore')
   if (!DATA_E_ORA.test(d.quando)) throw new Error('Indica giorno e ora della visita')
   if (d.quando <= s.ora) throw new Error('Scegli un orario futuro')
   const motivo = d.motivo.trim(), gia = s.visite.find(x => x.giocatoreId === d.giocatoreId && x.quando === d.quando)
