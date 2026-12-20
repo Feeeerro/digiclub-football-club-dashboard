@@ -1,57 +1,69 @@
 # Digiclub
 
-Comunicazioni, allenamenti e condizione dei giocatori di un club di calcio in una sola webapp, con una vista diversa per ogni ruolo.
+A web app where a football club keeps its messages, training sessions and player fitness in one place, with a different view for each role.
 
-![La pagina dell'allenatore: chi è disponibile, la fatica segnalata e i prossimi impegni](docs/immagini/allenatore.png)
+![The coach's home page: who is available, reported fatigue and upcoming sessions](docs/images/coach.png)
 
-## Da dove nasce
+The interface is in Italian, because I built it to show to Italian clubs.
 
-Un giocatore sente un fastidio in settimana e l'allenatore lo scopre la domenica, durante il riscaldamento. L'orario del ritrovo cambia, ma l'avviso è già finito in alto nella chat, sopra decine di altri messaggi.
+## Why I built it
 
-Digiclub è una demo costruita intorno a queste due situazioni.
+A player feels a niggle during the week and the coach finds out on Sunday, in the warm-up. The meeting time changes, but the message has already scrolled out of sight in the group chat.
 
-![Dal telefono: il giocatore segnala un fastidio, il fisioterapista lo riceve e l'allenatore vede che il giocatore è a rischio](docs/immagini/segnalazione.png)
+Digiclub is a working demo built around those two problems.
 
-Dopo l'allenamento il giocatore risponde a due domande. Il fisioterapista riceve zona e intensità del fastidio, mentre l'allenatore vede solo che il giocatore è a rischio: il motivo medico resta riservato.
+![On the phone: the player reports a niggle, the physio receives it and the coach sees that the player is at risk](docs/images/report.png)
 
-Una comunicazione importante rimane in cima finché chi la riceve non preme "Ho letto". Chi l'ha inviata vede chi manca e può sollecitare solo loro.
+After training, the player answers two questions. The physio gets the body part and how bad it is, while the coach only sees that the player is at risk. The medical reason stays private.
 
-## Cosa provare
+An important message stays at the top until the person it was sent to taps "Ho letto" (I've read it). The sender can see who is missing and remind only those people.
 
-Dalla pagina iniziale partono due percorsi guidati, circa due minuti l'uno. In alternativa si entra con uno dei dieci ruoli, dal direttore sportivo al giocatore, e si esplora liberamente: convocazioni, area medica, dati GPS, schede con 38 esercizi.
+## Planning a training session
 
-Nome e colore del club si cambiano con un link, per esempio `?club=Real%20Borgo&colore=7A1432`.
+The team manager can schedule a whole week in one go. The coaches then open a session and build its programme from a list of drills, in the order they will run, and split the available players into balanced teams.
 
-## Scelte tecniche
+The fitness coach can slot their own work into that programme. The goalkeeping coach writes a separate one, which outfield players never see.
 
-React 19, TypeScript e Vite. Grafici, componenti e stili sono scritti da zero: nell'interfaccia, di terzi ci sono solo le icone e il carattere.
+![The programme editor: drills in order, each with its start time, duration and notes](docs/images/programme.png)
 
-- I permessi stanno in un punto solo, [`vista.ts`](src/dominio/vista.ts), e le pagine ricevono dati già filtrati. Un test controlla per ognuna delle 32 persone del club che i dettagli medici arrivino solo a chi può leggerli.
-- Le regole in [`src/dominio`](src/dominio) sono funzioni pure, indipendenti da React. Prendono lo stato e ne restituiscono uno nuovo.
-- Il salvataggio nel browser passa da una [piccola interfaccia](src/archivio/archivio.ts), pensata per essere sostituita da un server.
-- I test sono 378 su regole e pagine, più 37 nel browser con Playwright. Questi ultimi aprono il menu di ogni ruolo a tre larghezze, dal telefono al PC.
+## Try it
 
-## Avvio
+The home page starts two guided tours of about two minutes each. You can also enter as any of the nine roles, from sporting director to player, and look around: squad selection, medical area, GPS data, gym plans with 38 exercises.
 
-Serve Node.js 20.19, 22.13 o una versione più recente.
+A link is enough to change the club's name and colour, for example `?club=Real%20Borgo&colore=7A1432`.
+
+## How it's made
+
+React 19, TypeScript and Vite. I used no UI or chart library: the only third-party parts of the interface are the icons and the typeface.
+
+- Permissions live in one place, [`vista.ts`](src/dominio/vista.ts), and pages receive data that is already filtered. A test goes through all 32 people in the club and checks that medical details reach only those allowed to read them.
+- The rules in [`src/dominio`](src/dominio) are pure functions with no React in them. They take the current state and return a new one.
+- Saving to the browser goes through a [small interface](src/archivio/archivio.ts) that a server could replace.
+- 446 tests cover rules and pages, and 40 more run in a real browser with Playwright. Those open every menu item of every role at three widths, from phone to desktop.
+
+## Run it
+
+You need Node.js 20.19, 22.13 or later.
 
 ```bash
 npm install
 npm run dev
 ```
 
-| Comando | Cosa fa |
+| Command | What it does |
 |---|---|
-| `npm test` | Esegue i test su regole e pagine |
-| `npm run e2e` | Esegue i test nel browser (usa Microsoft Edge) |
-| `npm run build` | Crea in `dist` i file per un hosting statico |
+| `npm test` | Runs the tests on rules and pages |
+| `npm run e2e` | Runs the browser tests (uses Microsoft Edge) |
+| `npm run build` | Builds the files for static hosting into `dist` |
 
-## Limiti
+## Limits
 
-Club, persone e dati sono inventati, e la data è ferma al 17 dicembre 2026. Tutto vive nel browser: due dispositivi non si scambiano dati e chi è esperto può aggirare i permessi, quindi non vanno inseriti dati veri. Anche i consigli sugli esercizi sono dimostrativi.
+The club, the people and the data are invented, and the date is fixed at 17 December 2026. Everything lives in the browser: two devices don't share data and a skilled user can get around the permissions, so don't enter real data. The exercise advice is for demonstration too.
 
-Una versione reale avrebbe bisogno di account, permessi controllati dal server e una gestione dei dati sanitari conforme al GDPR.
+A real version would need accounts, permissions checked by a server and health data handled in line with the GDPR.
 
-## Licenze
+## Author
 
-I materiali di terzi sono elencati in [LICENZE.md](LICENZE.md).
+Designed and developed by [Feeeerro](https://github.com/Feeeerro), co-authored by Claude.
+
+Third-party material is listed in [LICENZE.md](LICENZE.md).
