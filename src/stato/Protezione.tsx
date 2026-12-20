@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react'
 import { archivioBrowser } from '../archivio/archivio'
+import { AVVISO_DEMO } from '../ui/formato'
 
 const ricomincia = () => { archivioBrowser().svuota(); location.hash = '/'; location.reload() }
 
@@ -11,7 +12,7 @@ export class Protezione extends Component<{ children: ReactNode; riparti?: () =>
     if (!this.state.rotta) return this.props.children
     return (
       <>
-        <p className="avviso-demo">Demo con dati inventati</p>
+        <p className="avviso-demo">{AVVISO_DEMO}</p>
         <main className="contenuto">
           <div className="carta modulo">
             <h1>Qualcosa si è bloccato</h1>

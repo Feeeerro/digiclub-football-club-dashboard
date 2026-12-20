@@ -15,7 +15,7 @@ export function Crediti() {
       </section>
       <section className="carta">
         <h2>Dati della demo</h2>
-        <p>Club, persone, misure e comunicazioni sono inventati. Non c’è nessun server: ciò che scrivi resta su questo dispositivo, senza cookie né tracciamento.</p>
+        <p>Il club è inventato. I nomi dei giocatori e di quasi tutto lo staff sono reali. Infortuni, visite, note mediche, misure e messaggi sono inventati e non descrivono quelle persone. Non c’è nessun server: ciò che scrivi resta su questo dispositivo, senza cookie né tracciamento.</p>
       </section>
     </>
   )

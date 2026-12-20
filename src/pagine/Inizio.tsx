@@ -50,7 +50,7 @@ export function Inizio() {
           ))}</div>
         </section>
         <section className="carta"><h2>Vuoi vederla con i colori di un altro club?</h2><p>Cambia nome e colore in pochi secondi e invia il link.</p><div className="azioni"><Personalizza classe="bottone secondo" /></div></section>
-        <p className="muto">Club, persone e dati sono inventati. Quello che scrivi resta solo su questo dispositivo.</p>
+        <p className="muto">I nomi dei giocatori e di quasi tutto lo staff sono reali. Infortuni, visite, note mediche, misure e messaggi sono inventati e non descrivono quelle persone. Quello che scrivi resta solo su questo dispositivo.</p>
       </main>
       <Finestra aperta={!!chiesto} onChiudi={() => setChiesto(undefined)} titolo="Ricominciare dai dati iniziali?">
         <div className="modulo"><h2>Ricominciare dai dati iniziali?</h2><p>Le modifiche fatte finora verranno azzerate.</p>

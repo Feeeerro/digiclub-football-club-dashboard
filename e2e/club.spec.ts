@@ -7,7 +7,7 @@ test('il link personalizzato cambia nome, colore e titolo', async ({ page }) => 
   await expect(page).toHaveTitle('Real Borgo, demo')
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--club').trim())).toBe('#7A1432')
   await page.getByRole('button', { name: 'Allenatore', exact: true }).click()
-  await expect(page.getByText('Demo con dati inventati')).toBeVisible()
+  await expect(page.getByText('Demo: infortuni, dati e messaggi inventati')).toBeVisible()
   for (const pagina of ['oggi', 'allenamenti', 'convocazioni', 'comunicazioni']) {
     await page.goto(`/?club=Real%20Borgo&colore=7A1432#/${pagina}`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

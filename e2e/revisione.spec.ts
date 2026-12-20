@@ -54,7 +54,7 @@ test('sul telefono la conferma non copre la barra del percorso', async ({ page }
   const m = await conferma.boundingBox(), b = (await barra.boundingBox())!
   expect(!m || m.y + m.height <= b.y || m.y >= b.y + b.height).toBe(true)
 })
-test('l’avviso "Demo con dati inventati" resta in vista scorrendo, senza coprire la testata', async ({ page }) => {
+test('l’avviso sui dati inventati resta in vista scorrendo, senza coprire la testata', async ({ page }) => {
   for (const viewport of [TELEFONO, { width: 1440, height: 800 }]) {
     await page.setViewportSize(viewport)
     await entra(page, 'Giocatore')
@@ -66,6 +66,7 @@ test('l’avviso "Demo con dati inventati" resta in vista scorrendo, senza copri
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(50)
     const avviso = (await page.locator('.avviso-demo').boundingBox())!, testata = (await page.locator('.testata').boundingBox())!
     expect(avviso.y).toBe(0)
+    expect(await page.locator('.avviso-demo').evaluate(e => e.scrollWidth - e.clientWidth), 'testo tagliato').toBe(0)
     expect(testata.y).toBeGreaterThanOrEqual(avviso.height - 1)
   }
 })

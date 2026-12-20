@@ -58,7 +58,9 @@ npm run dev
 
 ## Limits
 
-The club, the people and the data are invented, and the date is fixed at 17 December 2026. Everything lives in the browser: two devices don't share data and a skilled user can get around the permissions, so don't enter real data. The exercise advice is for demonstration too.
+The players and almost all the staff have the names of real people. Their injuries, medical notes, fitness data and messages are made up and say nothing about those people. The club is invented too, and the date is fixed at 17 December 2026.
+
+Everything lives in the browser: two devices don't share data and a skilled user can get around the permissions, so don't enter real data. The exercise advice is for demonstration too.
 
 A real version would need accounts, permissions checked by a server and health data handled in line with the GDPR.
 

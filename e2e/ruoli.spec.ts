@@ -18,7 +18,7 @@ for (const ruolo of RUOLI) test(`${ruolo}: ogni voce di menu, a ogni larghezza`,
   for (const pagina of pagine) {
     await page.goto('/' + pagina)
     await expect(page.getByRole('heading', { level: 1 }), pagina).toBeVisible()
-    await expect(page.getByText('Demo con dati inventati')).toBeVisible()
+    await expect(page.getByText('Demo: infortuni, dati e messaggi inventati')).toBeVisible()
     for (const width of LARGHEZZE) {
       await page.setViewportSize({ width, height: 800 })
       expect(await sborda(page), `${pagina} a ${width}px`).toBeLessThanOrEqual(0)

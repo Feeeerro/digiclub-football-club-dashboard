@@ -18,6 +18,7 @@ import { DettaglioScheda, NuovaScheda, Schede } from './pagine/Schede'
 import { Rosa, SchedaGiocatore, Squadra } from './pagine/Squadra'
 import { AppProvider, useApp } from './stato/AppProvider'
 import { Protezione } from './stato/Protezione'
+import { AVVISO_DEMO } from './ui/formato'
 import { Guscio } from './ui/Guscio'
 import { percorsoPermesso } from './ui/menu'
 import { MessaggioProvider, useMessaggio } from './ui/Messaggio'
@@ -82,7 +83,7 @@ export function Pagine() {
 
 export const App = () => (
   <ClubProvider><Protezione><AppProvider><MessaggioProvider><HashRouter>
-    <p className="avviso-demo">Demo con dati inventati</p>
+    <p className="avviso-demo">{AVVISO_DEMO}</p>
     <Pagine />
   </HashRouter></MessaggioProvider></AppProvider></Protezione></ClubProvider>
 )

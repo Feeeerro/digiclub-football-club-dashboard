@@ -18,6 +18,8 @@ export function quando(iso: string, ora: string): string {
 export const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 export const numero = (n: number, decimali = 0) => n.toLocaleString('it-IT', { minimumFractionDigits: decimali, maximumFractionDigits: decimali })
 
+/** I nomi della rosa sono di persone reali: deve essere chiaro che cosa è inventato. */
+export const AVVISO_DEMO = 'Demo: infortuni, dati e messaggi inventati'
 export const NOME_RUOLO: Record<RuoloId, string> = {
   ds: 'Direttore sportivo', tm: 'Team manager', allenatore: 'Allenatore', vice: 'Allenatore in seconda', 'all-portieri': 'Allenatore dei portieri',
   preparatore: 'Preparatore atletico', analyst: 'Match analyst', fisio: 'Fisioterapista', giocatore: 'Giocatore',
